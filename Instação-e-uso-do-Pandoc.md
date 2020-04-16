@@ -1,4 +1,4 @@
-O [pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e registro de documentos, pois garante que coisas estranhas sejam convertidas em coisas padronizadas:
+O [pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e registro de documentos, inclusive na [Uniproof](uniproof.com.br), pois garante que coisas estranhas sejam convertidas em coisas padronizadas:
 
 * Markdown para documentação técnica em geral;
 * [HTML5-onlyContent(https://github.com/okfn-brasil/HTML5-onlyContent) para documentos oficiais.
