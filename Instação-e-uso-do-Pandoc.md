@@ -7,7 +7,9 @@ O [pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e reg
 
 As instruções para Debian Linux são claras em [pandoc.org/installing](https://pandoc.org/installing.html), mas tem uma importante pegadinha: **jamais usar `apt`**, sempre seguir a segunda recomendação, que é `sudo dpkg -i $DEB`.
 
-## Uso 
+## Uso
+
+usando o comando `pandoc` no terminal.
 
 ### Conversão de HTML GoogleDoc para HTML5 limpo
 Tipicamente utulizaremos o GoogleDoc, que é o mais seguro e ao mesmo tempo ainda mais simples do que MS-Word, além de fazer o meio de campo com o próprio MS-Word. Basta solicitar *download* do formato *"página Web (`.html` compactado)"*, que vai baixar um arquivo `.zip`, por exemplo `EstatutoAfA.htm.zip`.
@@ -17,7 +19,7 @@ unzip EstatutoAfA.htm.zip
 pandoc -t html5  EstatutoAfA.htm  > EstatutoAfA.pandoc1.htm
 ```
 
-No futuro outros softwares farão parsing to `.pandoc1.htm`.
+No futuro outros softwares farão parsing to `.pandoc1.htm`. Para gerar PDF podemos usar PrinceXML ou [similar](https://print-css.rocks/tools).
 
 ### Conversão de HTML GoogleDoc para Markdown
 
