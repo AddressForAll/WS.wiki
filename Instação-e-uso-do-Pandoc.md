@@ -1,7 +1,7 @@
-O [pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e registro de documentos, inclusive na [Uniproof](uniproof.com.br), pois garante que coisas estranhas sejam convertidas em coisas padronizadas:
+O [Pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e registro de documentos, inclusive na [Uniproof](uniproof.com.br), pois garante que coisas estranhas sejam convertidas em coisas padronizadas:
 
 * Markdown para documentação técnica em geral;
-* [HTML5-onlyContent(https://github.com/okfn-brasil/HTML5-onlyContent) para documentos oficiais.
+* [HTML5-onlyContent](https://github.com/okfn-brasil/HTML5-onlyContent) para documentos oficiais.
 
 ## Instalação
 
@@ -9,7 +9,7 @@ As instruções para Debian Linux são claras em [pandoc.org/installing](https:/
 
 ## Uso
 
-usando o comando `pandoc` no terminal.
+Usando o comando `pandoc` no terminal  Linux.
 
 ### Conversão de HTML GoogleDoc para HTML5 limpo
 Tipicamente utulizaremos o GoogleDoc, que é o mais seguro e ao mesmo tempo ainda mais simples do que MS-Word, além de fazer o meio de campo com o próprio MS-Word. Basta solicitar *download* do formato *"página Web (`.html` compactado)"*, que vai baixar um arquivo `.zip`, por exemplo `EstatutoAfA.htm.zip`.
