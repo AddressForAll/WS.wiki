@@ -5,7 +5,7 @@
 ## Firewall
 ....
 ## SSH
-Secure Shell para conectar ao servidor através de terminal Unix. Requer os dois lados com aplicações devidamente configuradas: “server SSH” e “client SSH”. Para client em ambiente Windows, ver também Moba.
+[Secure Shell](https://en.wikipedia.org/wiki/Secure_Shell) para conectar ao servidor através de terminal Unix. Requer os dois lados com aplicações devidamente configuradas: “server SSH” e “client SSH”. Para client em ambiente Windows, ver também Moba.
 A conexão segura pode ser realizada através de login (user e senha) ou, mais seguro e menos burocrático, através do registro de chaves.
 ### Configuração de Timeout de conexões inativas
 
