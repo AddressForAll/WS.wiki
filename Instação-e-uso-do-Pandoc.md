@@ -30,3 +30,8 @@ No futuro outros softwares farão parsing to `.pandoc1.htm`. Para gerar PDF pode
 ### Conversão de HTML GoogleDoc para Markdown
 
 Ver [instruções de exemplo neste link](https://github.com/CidadeAmarela/transcri-lex/blob/master/BR/Federal/Lei/_originais/lote2018-03-13~planalto/README.md).
+
+No caso de documentos destivados à documentação técnica, Specs, pode fazer direto, por exemplo
+```sh
+pandoc -f html-native_divs-native_spans -t gfm  a4a-Spec03A1-cep.html > spec03A1-cep.md
+```
