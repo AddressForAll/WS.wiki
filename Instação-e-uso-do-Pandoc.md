@@ -5,7 +5,13 @@ O [Pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e reg
 
 ## Instalação
 
-As instruções para Debian Linux são claras em [pandoc.org/installing](https://pandoc.org/installing.html), mas tem uma importante pegadinha: **jamais usar `apt`**, sempre seguir a segunda recomendação, que é `sudo dpkg -i $DEB`.
+As instruções para Debian Linux são claras em [pandoc.org/installing](https://pandoc.org/installing.html), mas tem uma importante pegadinha: **jamais usar `apt`**, sempre seguir a segunda recomendação, que é `sudo dpkg -i $DEB`. Exemplo: 
+
+```sh
+wget https://github.com/jgm/pandoc/releases/download/2.9.2.1/pandoc-2.9.2.1-1-amd64.deb`
+sudo dpkg -i pandoc-2.9.2.1-1-amd64.deb
+pandoc --version
+```
 
 ## Uso
 
