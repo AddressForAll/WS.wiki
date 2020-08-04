@@ -16,8 +16,9 @@ Dentro de cada uma delas são mantidos os arquivos de `input`.  Por exemplo:
 ls /home/igor/BR-RS-PortoAlegre/input
 # SMF-XLSX-ORIGINAIS.zip
 ```
+## Avaliação dos arquivos carregados:
 
-Para garantir que todos os arquivos de carga foram verificados, a informação pode ser transferida para um arquivo temporário com
+Os arquivos de carga podem ser verificados diretamente pelo PostgreSQL, conforme a função `ingest.cityfolder_input_files` definida abaixo 
 ```sql
 CREATE or replace FUNCTION ingest.cityfolder_input_files(
   p_fpath text DEFAULT '/tmp/pg_io/'
@@ -61,5 +62,31 @@ BR-ES-Serra            | 2018-01-05 BaseCartográfica.gdb.zip                   
  BR-SP-Sorocaba         | lotes_prediais.zip                                      | t           | 14476669
  BR-SP-Sorocaba         | shape_eixos_sorocaba.zip                                | t           | 1880173
 
+RESUMO DOS ARQUIVOS VÁLIDOS POR MUNICÍPIO:
+```sql
+SELECT cityname, COUNT(*) as n_files,
+       sum(bytes/1048576) as "tot MiB",
+       ROUND(PERCENTILE_CONT(0.5) WITHIN GROUP(ORDER BY bytes) /1048576 ) as "median MiB"
+FROM (
+  SELECT cityname, (fmeta->'size')::int as bytes 
+  FROM ingest.cityfolder_input_files('/home/igor')
+  WHERE is_validExt
+) t
+GROUP BY 1;
+```
+
+cityname        | n_files | tot MiB | median MiB
+------------------------|---------|------|----------
+ BR-ES-Serra            |       1 |      23 |         23
+ BR-ES-VilaVelha        |       4 |      10 |          3
+ BR-ES-Vitoria          |       4 |      16 |          4
+ BR-MG-BeloHorizonte    |       1 |      40 |         41
+ BR-PE-Recife           |       1 |      26 |         27
+ BR-PR-Cascavel         |       3 |      10 |          2
+...|..|..|..
+ BR-SP-SaoBernardoCampo |       5 |      38 |          3
+ BR-SP-SaoPaulo         |     197 |    1013 |          3
+ BR-SP-SaoVicente       |       1 |      21 |         22
+ BR-SP-Sorocaba         |       2 |      14 |          8
 
 
