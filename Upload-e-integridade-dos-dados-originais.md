@@ -18,37 +18,48 @@ ls /home/igor/BR-RS-PortoAlegre/input
 ```
 
 Para garantir que todos os arquivos de carga foram verificados, a informação pode ser transferida para um arquivo temporário com
-```sh
-ls -Rl /home/igor/ > /tmp/pg_io/lsR_raw.txt
+```sql
+CREATE or replace FUNCTION ingest.cityfolder_input_files(
+  p_fpath text DEFAULT '/tmp/pg_io/'
+) RETURNS TABLE (fid int, cityname text, fname text, is_validext boolean, fmeta jsonb) AS $f$
+  WITH t0 AS ( SELECT rtrim(p_fpath,'/') AS fpath )
+  , t1 AS (
+    SELECT f as cityname,
+           t0.fpath ||'/'|| f as f
+    FROM pg_ls_dir((SELECT fpath FROM t0)) t(f), t0
+    WHERE    f ~ '^BR\-[A-Z]{2,2}\-[A-Za-z]+$'
+  )
+  SELECT (row_number() OVER ())::int id,
+         cityname, fname,
+         fname ~* '\.(zip|gz|rar|geojson|csv|dwg)$' as is_validext,
+         to_jsonb( pg_stat_file(fpath||'/'||fname) ) || jsonb_build_object('fpath',fpath)
+  FROM (
+    SELECT cityname, 
+           f||'/'||'input' as fpath,
+           pg_ls_dir(f||'/'||'input') as fname
+    FROM t1
+    ORDER BY 1,3
+  ) t2
+$f$  LANGUAGE SQL IMMUTABLE;
+-- Exemplo:
+SELECT cityname, fname, is_validext, fmeta->>'size' as bytes 
+FROM ingest.cityfolder_input_files('/home/igor');
 ```
-O que resultará em um arquivo com o seguinte aspecto:
-```
-/home/igor/:
-total 96
-drwxrwxr-x 3 igor igor  4096 Jul 29 00:55 BR-ES-Serra
-drwxrwxr-x 4 igor igor  4096 Aug  1 06:42 BR-ES-VilaVelha
-drwxrwxr-x 3 igor igor  4096 Jul 29 00:27 BR-ES-Vitoria
-drwxrwxr-x 3 igor igor  4096 Jul 28 16:20 BR-MG-BeloHorizonte
-drwxrwxr-x 3 igor igor  4096 Jul 29 04:12 BR-PE-Recife
-...
-/home/igor/BR-ES-Serra:
-total 4
-drwxrwxr-x 2 igor igor 4096 Jul 29 01:11 input
 
-/home/igor/BR-ES-Serra/input:
-total 23652
--rw-rw-r-- 1 igor igor 24218623 Jul 29 01:14 2018-01-05 BaseCartográfica.gdb.zip
-/home/igor/BR-ES-VilaVelha:
-total 8
-drwxrwxr-x 2 igor igor 4096 Jul 29 00:37 input
-drwxrwxr-x 2 igor igor 4096 Aug  1 06:42 license
+No exemplo, rodando em 1 de julho de 2020, foram listados 243 arquivos válidos:
 
-/home/igor/BR-ES-VilaVelha/input:
-total 12552
--rw-rw-r-- 1 igor igor   68069 Jul 29 00:36 BAIRROS.zip
--rw-rw-r-- 1 igor igor 6282461 Jul 29 00:37 LOTES.zip
--rw-rw-r-- 1 igor igor 2327148 Jul 29 00:37 QUADRAS.zip
--rw-rw-r-- 1 igor igor 4165901 Jul 29 00:38 SISTEMA_VIÁRIO.zip
-...
-```
+cityname        |                          fname                          | is_validext |   bytes
+------------------------|---------------------------------------------------------|------------|-----------
+BR-ES-Serra            | 2018-01-05 BaseCartográfica.gdb.zip                     | t           | 24218623
+ BR-ES-VilaVelha        | BAIRROS.zip                                             | t           | 68069
+ BR-ES-VilaVelha        | LOTES.zip                                               | t           | 6282461
+ BR-ES-VilaVelha        | QUADRAS.zip                                             | t           | 2327148
+... |...|...|...
+ BR-SP-SaoPaulo         | SIRGAS_SHP_quadraviariaed.zip                           | t           | 70291605
+ BR-SP-SaoPaulo         | SIRGAS_SHP_subprefeitura.zip                            | t           | 1188797
+ BR-SP-SaoVicente       | MAPA DE LOTEAMENTOS.dwg                                 | t           | 22665728
+ BR-SP-Sorocaba         | lotes_prediais.zip                                      | t           | 14476669
+ BR-SP-Sorocaba         | shape_eixos_sorocaba.zip                                | t           | 1880173
+
+
 
