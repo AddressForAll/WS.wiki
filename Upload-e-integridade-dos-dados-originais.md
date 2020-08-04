@@ -89,4 +89,26 @@ cityname        | n_files | tot MiB | median MiB
  BR-SP-SaoVicente       |       1 |      21 |         22
  BR-SP-Sorocaba         |       2 |      14 |          8
 
+GERANDO LINHAS DE COMANDO PARA RENOMEAR:
+```sql
+SELECT 'sha256sum "'|| f ||'"'
+FROM (
+  SELECT fmeta->>'fpath' as fpath, fmeta->>'fpath' ||'/'|| fname as f
+  FROM ingest.cityfolder_input_files('/home/igor')
+  WHERE is_validExt
+) t
+;
+```
+Amostra dos resultados, e execução como comandos e respectivos resultados:
+```sh
+sha256sum "/home/igor/BR-ES-Serra/input/2018-01-05 BaseCartográfica.gdb.zip"
+# b18fc8ebe8bccc2cfdbbbd5f4896d5f6573033ebfa80061d1d86550c5ae8521d  /home/igor/BR-ES-Serra/input/2018-01-05 BaseCartográfica.gdb.zip
+sha256sum "/home/igor/BR-ES-VilaVelha/input/BAIRROS.zip"
+# c0cd7b2a4cc67b5d49a4d296f41b564b23464364ab746adc6d2206d5dd9249af  /home/igor/BR-ES-VilaVelha/input/BAIRROS.zip
+```
+Pode-se portanto criar uma função shell que já execute também o `mv`, por exemplo 
+```sh
+mv  "/home/igor/BR-ES-Serra/input/2018-01-05 BaseCartográfica.gdb.zip" b18fc8ebe8bccc2cfdbbbd5f4896d5f6573033ebfa80061d1d86550c5ae8521d.zip
+mv  "/home/igor/BR-ES-VilaVelha/input/BAIRROS.zip" c0cd7b2a4cc67b5d49a4d296f41b564b23464364ab746adc6d2206d5dd9249af.zip
+```
 
