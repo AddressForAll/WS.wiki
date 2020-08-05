@@ -112,3 +112,56 @@ mv  "/home/igor/BR-ES-Serra/input/2018-01-05 BaseCartográfica.gdb.zip" b18fc8eb
 mv  "/home/igor/BR-ES-VilaVelha/input/BAIRROS.zip" c0cd7b2a4cc67b5d49a4d296f41b564b23464364ab746adc6d2206d5dd9249af.zip
 ```
 
+## Convenções de nomes de pasta e subpasta e tipos
+A cada município a pasta `{municipio}/input` designa pode conter ou arquivos padrão ou subpastas de arquivos mais especificos.
+
+Os tipos respeitam a sintaxe ... E cada um dos tipos ("content type" ou simplesmente *ctype*) e scripts de tratamento são descritos na planilha... Para destacar esses tipos a função então foi redefinida como se segue:
+
+```sql
+CREATE or replace FUNCTION ingest.cityfolder_input_files(
+  p_fpath text DEFAULT '/tmp/pg_io/'
+) RETURNS TABLE (fid int, cityname text, fname text, ctype text, is_validext boolean, fmeta jsonb) AS $f$
+
+  WITH t0 AS ( SELECT rtrim(p_fpath,'/') AS fpath )
+  , t1 AS (
+    SELECT f as cityname,
+           t0.fpath ||'/'|| f as f
+    FROM pg_ls_dir((SELECT fpath FROM t0)) t(f), t0
+    WHERE    f ~ '^BR\-[A-Z]{2,2}\-[A-Za-z]+$'
+  )
+  ,tres AS (
+    SELECT cityname, fname, 'std' AS ctype,
+         to_jsonb( pg_stat_file(fpath||'/'||fname) ) || jsonb_build_object('fpath',fpath) fmeta 
+    FROM (  -- t2:
+      SELECT cityname, 
+             f||'/'||'input' as fpath,
+             pg_ls_dir(f||'/'||'input') as fname
+      FROM t1
+      ORDER BY 1,3
+    ) t2
+  )
+
+  SELECT (row_number() OVER ())::int id,  
+          cityname , fname, ctype,
+          fname ~* '\.(zip|gz|rar|geojson|csv|dwg)$' as is_validext,
+          fmeta 
+  FROM ( -- t3:
+
+    SELECT * FROM tres WHERE not((fmeta->'isdir')::boolean)
+
+    UNION 
+
+    SELECT cityname, fname,ctype,
+           to_jsonb( pg_stat_file(fpath||'/'||fname) ) || jsonb_build_object('fpath',fpath) AS fmeta 
+    FROM ( -- t4:
+      select cityname, fname as ctype,
+             (fmeta->>'fpath')||'/'|| fname AS fpath,
+             pg_ls_dir((fmeta->>'fpath')||'/'||fname) AS fname
+      from tres
+      where (fmeta->'isdir')::boolean
+    ) t4
+
+  ) t3
+
+$f$  LANGUAGE SQL IMMUTABLE;
+```
