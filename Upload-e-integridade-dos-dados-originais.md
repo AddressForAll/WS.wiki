@@ -164,4 +164,20 @@ CREATE or replace FUNCTION ingest.cityfolder_input_files(
   ) t3
 
 $f$  LANGUAGE SQL IMMUTABLE;
+-- TESTE:
+select cityname, ctype, count(*) n from ingest.cityfolder_input_files('/home/igor') group by 1,2 order by 1,2;
 ```
+
+cityname        |    ctype    | n
+------------------------|-------------|----
+BR-ES-Serra            | std         |  1
+ BR-ES-VilaVelha        | std         |  4
+...|...|...
+ BR-SP-SaoPaulo         | edificacoes | 96
+ BR-SP-SaoPaulo         | eixos       |  1
+ BR-SP-SaoPaulo         | lotes       | 96
+ BR-SP-SaoPaulo         | planilhas   |  1
+ BR-SP-SaoPaulo         | quadras     |  1
+ BR-SP-SaoPaulo         | subdivisao  |  2
+ BR-SP-SaoVicente       | std         |  1
+...|...|...
