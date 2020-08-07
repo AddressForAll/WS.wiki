@@ -120,7 +120,7 @@ Os tipos respeitam a sintaxe ... E cada um dos tipos ("content type" ou simplesm
 ```sql
 CREATE or replace FUNCTION ingest.cityfolder_input_files(
   p_fpath text DEFAULT '/tmp/pg_io/'
-) RETURNS TABLE (fid int, cityname text, fname text, ctype text, is_validext boolean, fmeta jsonb) AS $f$
+) RETURNS TABLE (fid int, cityname text, fname text, ctype text, is_valid boolean, fmeta jsonb) AS $f$
 
   WITH t0 AS ( SELECT rtrim(p_fpath,'/') AS fpath )
   , t1 AS (
@@ -139,12 +139,12 @@ CREATE or replace FUNCTION ingest.cityfolder_input_files(
       FROM t1
       ORDER BY 1,3
     ) t2
-  )
+  ), tres2 AS ( -- main query:
 
   SELECT (row_number() OVER ())::int id,  
           cityname , fname, ctype,
           fname ~* '\.(zip|gz|rar|geojson|csv|dwg)$' as is_validext,
-          fmeta 
+          fmeta
   FROM ( -- t3:
 
     SELECT * FROM tres WHERE not((fmeta->'isdir')::boolean)
@@ -162,25 +162,111 @@ CREATE or replace FUNCTION ingest.cityfolder_input_files(
     ) t4
 
   ) t3
-
+  ) -- \tres2
+  SELECT id, cityname, fname, ctype, is_validext,
+         fmeta || CASE WHEN is_validext THEN '{}'::jsonb ELSE jsonb_build_object('is_valid_err','#ER01: file extension unknowed; ') END
+  FROM tres2
 $f$  LANGUAGE SQL IMMUTABLE;
 -- TESTE:
-select cityname, ctype, count(*) n from ingest.cityfolder_input_files('/home/igor') group by 1,2 order by 1,2;
+select cityname, ctype, count(*) n, sum(is_valid::int) as n_valid from ingest.cityfolder_input_files('/home/igor') group by 1,2 order by 1,2;
 ```
 
-cityname        |    ctype    | n
-------------------------|-------------|----
-BR-ES-Serra            | std         |  1
- BR-ES-VilaVelha        | std         |  4
-...|...|...
- BR-SP-SaoPaulo         | edificacoes | 96
- BR-SP-SaoPaulo         | eixos       |  1
- BR-SP-SaoPaulo         | lotes       | 96
- BR-SP-SaoPaulo         | planilhas   |  1
- BR-SP-SaoPaulo         | quadras     |  1
- BR-SP-SaoPaulo         | subdivisao  |  2
- BR-SP-SaoVicente       | std         |  1
-...|...|...
+cityname        |    ctype    | n | n_valid
+------------------------|-------------|----|---
+BR-ES-Serra            | std         |  1 |       1
+ BR-ES-VilaVelha        | std         |  4 |       4
+...|...|...|...
+ BR-SP-SaoPaulo         | edificacoes | 97 |      96
+ BR-SP-SaoPaulo         | eixos       |  1 |       1
+ BR-SP-SaoPaulo         | lotes       | 97 |      96
+ BR-SP-SaoPaulo         | planilhas   |  2 |       1
+ BR-SP-SaoPaulo         | quadras     |  1 |       1
+ BR-SP-SaoPaulo         | std         |  1 |       0
+ BR-SP-SaoPaulo         | subdivisao  |  2 |       2
+ BR-SP-SaoVicente       | std         |  1 |       1
+ BR-SP-Sorocaba         | std         |  2 |       2
+
+## Join com sha258 da origem
+A execussão dos comandos de `sha256sum` pode ficar a cardo de um script independente, rodando via proprietário ou sudor.
+```sql
+select distinct concat('cd ', fmeta->>'fpath', '; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt') as cmd 
+from ingest.cityfolder_input_files('/home/igor') order by 1;
+```
+Resulta em 
+```sh
+# ...
+ cd /home/igor/BR-SP-SaoPaulo/input/edificacoes; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+ cd /home/igor/BR-SP-SaoPaulo/input/eixos; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+ cd /home/igor/BR-SP-SaoPaulo/input/lotes; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+ cd /home/igor/BR-SP-SaoPaulo/input/planilhas; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+ cd /home/igor/BR-SP-SaoPaulo/input/quadras; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+ cd /home/igor/BR-SP-SaoPaulo/input; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+ cd /home/igor/BR-SP-SaoPaulo/input/subdivisao; sha256sum -b *.* > sha256sum.txt; chmod 666 sha256sum.txt
+# ...
+```
+A recuperação dos dados de `sha256sum.txt` de cada pasta requer uma função de leitura, para o join, uma função final com a coluna do sha256sum de cada arquivo.
+
+```sql
+CREATE or replace FUNCTION pg_read_file(text,boolean) RETURNS text AS $wrap$
+  SELECT pg_read_file($1,0,922337203685477580,$2)
+$wrap$ LANGUAGE SQL IMMUTABLE;
+
+CREATE or replace FUNCTION ingest.read_hashsum(
+  p_file text -- for example '/tmp/pg_io/sha256sum.txt'
+) RETURNS TABLE (hash text, hashtype text, file text, refpath text) AS $f$
+  SELECT x[1] as hash,  hashtype, x[2] as file, 
+         regexp_replace(p_file, '/?([^/]+)\.txt$', '') -- refpath
+  FROM (
+    SELECT regexp_split_to_array(line,'\s+\*?') AS x, 
+           (regexp_match(p_file, '([^/]+)\.txt$'))[1]
+           || '-'
+           || CASE WHEN (regexp_match(line, '\s+(\*)'))[1]='*' THEN 'bin' ELSE 'text' END 
+           AS hashtype 
+    FROM regexp_split_to_table(  pg_read_file(p_file,true),  E'\n'  ) t(line)
+  ) t2
+  WHERE x is not null AND x[1]>''
+$f$  LANGUAGE SQL IMMUTABLE;
+-- SELECT hash, hashtype, file from ingest.read_hashsum('/home/igor/BR-SP-SaoPaulo/input/lotes/sha256sum.txt');
+
+CREATE or replace FUNCTION ingest.cityfolder_input(
+  p_fpath text DEFAULT '/tmp/pg_io/',
+  checksum_file text DEFAULT 'sha256sum.txt'
+) RETURNS TABLE (fid int, cityname text, fname text, ctype text, is_valid boolean, fmeta jsonb) AS $f$
+   WITH t AS (
+      SELECT *, fmeta->>'fpath' AS fpath FROM ingest.cityfolder_input_files(p_fpath)
+   ) 
+   SELECT t.fid, t.cityname, t.fname, t.ctype,
+          t.is_valid AND k2.hash is not null AS is_valid,
+          CASE WHEN k2.hash is not null THEN  t.fmeta || jsonb_build_object('hash',k2.hash, 'hashtype', k2.hashtype)
+               ELSE t.fmeta || jsonb_build_object('is_valid_err', COALESCE(t.fmeta->>'is_valid_err','')||'#ER02: hash not generated; ')  END
+   FROM t LEFT JOIN (
+           SELECT k.*
+           FROM (SELECT DISTINCT fmeta->>'fpath' as fpath FROM t) t2, 
+                LATERAL ingest.read_hashsum( t2.fpath||'/'||checksum_file) k
+           WHERE t2.fpath=k.refpath -- and k.refpath is not null
+   ) k2
+   ON k2.refpath = t.fpath AND t.fname=k2.file
+   ORDER BY t.cityname, t.fname
+$f$  LANGUAGE SQL IMMUTABLE;
+/* -- TESTE:
+select cityname, ctype, count(*) n, sum(is_valid::int) as n_valid 
+from ingest.cityfolder_input('/home/igor') group by 1,2;
+
+select cityname, ctype, count(*) n, array_agg(DISTINCT  fmeta->>'is_valid_err') as errs
+from ingest.cityfolder_input('/home/igor') where not(is_valid) group by 1,2;
+*/
+```
+
+Exemplo de captura dos *hashes* gerados pela função `ingest.read_hashsum()` antes de renomear os arquivos:
+
+hash                               |   hashtype    |                    file
+------------------------------------------------------------------|---------------|--------------------------------------------
+ 8d57b8e89e77e7d2c194b7afc208ef861c85e0e233b52eae7dfaaa159ecd7f6a | sha256sum-bin | SIRGAS_SHP_LOTES_01_AGUA_RASA.zip
+ 028b1500b346891bdf2acb04d63f15db4604c5d9f575e4d69ad7e3b1c84d6c74 | sha256sum-bin | SIRGAS_SHP_LOTES_02_ALTO_DE_PINHEIROS.zip
+ 96c274bdee92c32dffec56115b63e4c74ce27891b9082033f6c30a1e65491032 | sha256sum-bin | SIRGAS_SHP_LOTES_03_ANHANGUERA.zip
+ b4ea950b09dbc6f42031b63237e5fd6b118d9fa34066d1bf89f4c154e1231210 | sha256sum-bin | SIRGAS_SHP_LOTES_04_ARICANDUVA.zip
+ 5f9b3403dc9c90114602177e7b7503dcee8b7d8f65b70523ca9f994da2fa89e2 | sha256sum-bin | SIRGAS_SHP_LOTES_05_ARTUR_ALVIM.zip
+... | ... | ...
 
 -----
 
@@ -200,7 +286,7 @@ Conforme avaliação dos dados de São Paulo realizada na [*issue* 6](https://gi
 * São identificados pelo ID que é a combinação das strings dos  atributos "lo_setor" (length 3),  "lo_quadra"  (length 3) e "lo_lote" (length 4).
 * Fórmula para construir a string: lo_setor + lo_quadra + lo_lote
 
-*Planilha IPTU 2020:
+**Planilha IPTU 2020**:
 * Única planilha na pasta `input/planilhas`, `IPTU_2020.csv`.
 * Cada entrada é identificada na coluna: "NUMERO DO CONTRIBUINTE" [coluna 0], desprezando o dígito final (exemplo 0050120059-2 vira 0050120059).
 * O endereço está nas colunas: "NOME DE LOGRADOURO DO IMOVEL" [12], "NUMERO DO IMOVEL" [13]. Opcionais: "BAIRRO DO IMOVEL" [15], "CEP DO IMOVEL" [17]
@@ -208,3 +294,23 @@ Conforme avaliação dos dados de São Paulo realizada na [*issue* 6](https://gi
 **Eixos de vias**, se precisar (SIRGAS_SHP_logradouronbl):
 * As ruas são identificadas pela combinação das strings dos atributos "lg_tipo",  "lg_titulo", "lg_prep" e "lg_nome".
 * Fórmula para construir a string: lg_tipo + ' ' + lg_titulo + if(lg_titulo, ' ','') + lg_prep + if(lg_prep, ' ','') + lg_nome
+
+### Passo 1
+
+```sql
+CREATE TABLE ingest.origin(
+   id serial NOT NULL PRIMARY KEY,
+   fhash text NOT NULL, -- sha256 is a finger print
+   cityname text not null, fname text, ctype text, is_valid boolean,
+   fmeta jsonb,
+   ingest_date date DEFAULT now(),
+   UNIQUE(fhash),
+   UNIQUE(cityname,fname,ingest_date)
+);
+-- EXEMPLO:
+INSERT INTO ingest.origin(fhash,cityname, fname, ctype, is_valid, fmeta)
+ SELECT fmeta->>'hash', cityname, fname, ctype, is_valid, fmeta - 'hash'
+ FROM ingest.cityfolder_input('/home/igor') 
+ WHERE is_valid
+ON CONFLICT DO NOTHING;
+```
