@@ -181,3 +181,30 @@ BR-ES-Serra            | std         |  1
  BR-SP-SaoPaulo         | subdivisao  |  2
  BR-SP-SaoVicente       | std         |  1
 ...|...|...
+
+-----
+
+## Exemplo de São Paulo
+Exemplo de processo de ingestão. As tarefas gerais são:
+1. importar "as is" dos dados geométricos pertinentes (ex. shape files)
+2. importar "as is" dos dados cadastrais pertinentes  (ex. planilha `IPTU_2020.csv` dos endereços)
+3. garantir durante a importação a vinculação com origem (SHA256 do arquivo licenciado).
+4. converter "as is" em dado de importação padronizado, convertendo tipos e nomes de coluna.
+5. consolidar com JOIN para formato padronizado quando for pertinente.
+
+Conforme avaliação dos dados de São Paulo realizada na [*issue* 6](https://github.com/AddressForAll/WS/issues/6) o arquivo `IPTU_2020.csv` é cadastral (item 2) e, neste exemplo, os dados geométricos (item 1) seriam os shape files ou tabelas denominadas `sirgas_shp_lotes_*`. O desafio principal é garantir o join (item 5).
+
+**Lotes**, conforme BR-SP-SaoPaulo-Lotes.shp:
+
+* SRID 31983
+* São identificados pelo ID que é a combinação das strings dos  atributos "lo_setor" (length 3),  "lo_quadra"  (length 3) e "lo_lote" (length 4).
+* Fórmula para construir a string: lo_setor + lo_quadra + lo_lote
+
+*Planilha IPTU 2020:
+* Única planilha na pasta `input/planilhas`, `IPTU_2020.csv`.
+* Cada entrada é identificada na coluna: "NUMERO DO CONTRIBUINTE" [coluna 0], desprezando o dígito final (exemplo 0050120059-2 vira 0050120059).
+* O endereço está nas colunas: "NOME DE LOGRADOURO DO IMOVEL" [12], "NUMERO DO IMOVEL" [13]. Opcionais: "BAIRRO DO IMOVEL" [15], "CEP DO IMOVEL" [17]
+
+**Eixos de vias**, se precisar (SIRGAS_SHP_logradouronbl):
+* As ruas são identificadas pela combinação das strings dos atributos "lg_tipo",  "lg_titulo", "lg_prep" e "lg_nome".
+* Fórmula para construir a string: lg_tipo + ' ' + lg_titulo + if(lg_titulo, ' ','') + lg_prep + if(lg_prep, ' ','') + lg_nome
