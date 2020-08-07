@@ -226,7 +226,7 @@ CREATE or replace FUNCTION ingest.read_hashsum(
   ) t2
   WHERE x is not null AND x[1]>''
 $f$  LANGUAGE SQL IMMUTABLE;
--- SELECT hash, hashtype, file from ingest.read_hashsum('/home/igor/BR-SP-SaoPaulo/input/lotes/sha256sum.txt');
+-- SELECT hash, file from ingest.read_hashsum('/home/igor/BR-SP-SaoPaulo/input/lotes/sha256sum.txt');
 
 CREATE or replace FUNCTION ingest.cityfolder_input(
   p_fpath text DEFAULT '/tmp/pg_io/',
@@ -246,27 +246,48 @@ CREATE or replace FUNCTION ingest.cityfolder_input(
            WHERE t2.fpath=k.refpath -- and k.refpath is not null
    ) k2
    ON k2.refpath = t.fpath AND t.fname=k2.file
+   WHERE t.fname!=checksum_file -- nome reservado!
    ORDER BY t.cityname, t.fname
 $f$  LANGUAGE SQL IMMUTABLE;
 /* -- TESTE:
 select cityname, ctype, count(*) n, sum(is_valid::int) as n_valid 
 from ingest.cityfolder_input('/home/igor') group by 1,2;
 
-select cityname, ctype, count(*) n, array_agg(DISTINCT  fmeta->>'is_valid_err') as errs
+select cityname, ctype, count(*) n_nonvalid, array_agg(DISTINCT  fmeta->>'is_valid_err') as errs
 from ingest.cityfolder_input('/home/igor') where not(is_valid) group by 1,2;
 */
 ```
 
-Exemplo de captura dos *hashes* gerados pela função `ingest.read_hashsum()` antes de renomear os arquivos:
+Exemplo de captura dos *hashes* gerados pela função `ingest.read_hashsum()` antes de renomear os arquivos, todos *hashtype* `sha256sum-bin`:
 
-hash                               |   hashtype    |                    file
-------------------------------------------------------------------|---------------|--------------------------------------------
- 8d57b8e89e77e7d2c194b7afc208ef861c85e0e233b52eae7dfaaa159ecd7f6a | sha256sum-bin | SIRGAS_SHP_LOTES_01_AGUA_RASA.zip
- 028b1500b346891bdf2acb04d63f15db4604c5d9f575e4d69ad7e3b1c84d6c74 | sha256sum-bin | SIRGAS_SHP_LOTES_02_ALTO_DE_PINHEIROS.zip
- 96c274bdee92c32dffec56115b63e4c74ce27891b9082033f6c30a1e65491032 | sha256sum-bin | SIRGAS_SHP_LOTES_03_ANHANGUERA.zip
- b4ea950b09dbc6f42031b63237e5fd6b118d9fa34066d1bf89f4c154e1231210 | sha256sum-bin | SIRGAS_SHP_LOTES_04_ARICANDUVA.zip
- 5f9b3403dc9c90114602177e7b7503dcee8b7d8f65b70523ca9f994da2fa89e2 | sha256sum-bin | SIRGAS_SHP_LOTES_05_ARTUR_ALVIM.zip
-... | ... | ...
+hash                                                              |  file
+------------------------------------------------------------------|-------------------------------------------
+8d57b8e89e77e7d2c194b7afc208ef861c85e0e233b52eae7dfaaa159ecd7f6a | SIRGAS_SHP_LOTES_01_AGUA_RASA.zip
+ 028b1500b346891bdf2acb04d63f15db4604c5d9f575e4d69ad7e3b1c84d6c74 | SIRGAS_SHP_LOTES_02_ALTO_DE_PINHEIROS.zip
+ 96c274bdee92c32dffec56115b63e4c74ce27891b9082033f6c30a1e65491032 | SIRGAS_SHP_LOTES_03_ANHANGUERA.zip
+... | ...
+
+Listagem com indicação de quantidade de arquivos válidos:
+
+cityname        |    ctype    | n  | n_valid
+------------------------|-------------|----|---------
+ BR-ES-Serra            | std         |  1 |       0
+ BR-ES-VilaVelha        | std         |  4 |       0
+...          | ...|  ...|      ...
+ BR-SP-SaoPaulo         | edificacoes | 96 |      96
+ BR-SP-SaoPaulo         | eixos       |  1 |       0
+ BR-SP-SaoPaulo         | lotes       | 96 |      96
+ BR-SP-SaoPaulo         | planilhas   |  1 |       1
+...          | ...|  ...|      ...
+
+Listagem com indicação de quantidade de arquivos inválidos:
+
+cityname        |   ctype    | n_nonvalid |             errs
+------------------------|------------|---|--------------------------------------------------------
+BR-ES-Serra            | std        | 1 | #ER02: hash not generated; 
+ BR-ES-VilaVelha        | std        | 4 | #ER02: hash not generated; 
+...          | ...|  ...|      ...
+BR-SP-SaoPaulo         | std        | 1 | #ER01: file extension unknowed; #ER02: hash not generated;
 
 -----
 
@@ -295,17 +316,21 @@ Conforme avaliação dos dados de São Paulo realizada na [*issue* 6](https://gi
 * As ruas são identificadas pela combinação das strings dos atributos "lg_tipo",  "lg_titulo", "lg_prep" e "lg_nome".
 * Fórmula para construir a string: lg_tipo + ' ' + lg_titulo + if(lg_titulo, ' ','') + lg_prep + if(lg_prep, ' ','') + lg_nome
 
-### Passo 1
+### Passo 1 - cadastro da origem
 
 ```sql
 CREATE TABLE ingest.origin(
-   id serial NOT NULL PRIMARY KEY,
-   fhash text NOT NULL, -- sha256 is a finger print
-   cityname text not null, fname text, ctype text, is_valid boolean,
+   id serial     NOT NULL PRIMARY KEY,
+   fhash text    NOT NULL, -- sha256 is a finger print
+   cityname text NOT NULL, -- city name
+   fname text    NOT NULL,  -- filename
+   fversion smallint NOT NULL DEFAULT 1, -- version counter
+   ctype text, -- content type
+   is_valid boolean,
    fmeta jsonb,
-   ingest_date date DEFAULT now(),
+   ingest_instant timestamp DEFAULT now(),
    UNIQUE(fhash),
-   UNIQUE(cityname,fname,ingest_date)
+   UNIQUE(cityname,fname,fversion) -- ,kx_ingest_date=ingest_instant::date
 );
 -- EXEMPLO:
 INSERT INTO ingest.origin(fhash,cityname, fname, ctype, is_valid, fmeta)
@@ -314,3 +339,83 @@ INSERT INTO ingest.origin(fhash,cityname, fname, ctype, is_valid, fmeta)
  WHERE is_valid
 ON CONFLICT DO NOTHING;
 ```
+### Passo 2 - Carga de dados cadastrais
+Por ser mais simples, começamos pelos cadastrais. Poderão ser utilizados também para validar ou conferir a completeza dos dados geométricos.
+
+```sh
+mkdir -p /tmp/pg_io/br_sp_sp
+cd /tmp/pg_io/br_sp_sp
+dtrx /home/igor/BR-SP-SaoPaulo/input/planilhas/IPTU_2020.zip # h
+recode WINDOWS-1252..UTF-8 IPTU_2020.csv
+dos2unix IPTU_2020.csv
+# roda gerador de leitor de CSV que cria SQL fwd de leitura
+# no psql conferir foreign servers com \des+
+```
+```sql
+-- CREATE EXTENSION IF NOT EXISTS file_fdw;
+-- CREATE SERVER    IF NOT EXISTS files FOREIGN DATA WRAPPER file_fdw;
+-- CREATE SCHEMA tmp_sp_spa2020; -- namespace for encapsulate ingestion
+
+CREATE FOREIGN TABLE tmp_sp_spa2020.fwd_sp_sp_lotes_csv(
+ "NUMERO DO CONTRIBUINTE" text, 
+ "ANO DO EXERCICIO" text, 
+ "NUMERO DA NL" text, 
+ "DATA DO CADASTRAMENTO" text, 
+ "TIPO DE CONTRIBUINTE 1" text, 
+ "CPF/CNPJ DO CONTRIBUINTE 1" text, 
+ "NOME DO CONTRIBUINTE 1" text, 
+ "TIPO DE CONTRIBUINTE 2" text, 
+ "CPF/CNPJ DO CONTRIBUINTE 2" text, 
+ "NOME DO CONTRIBUINTE 2" text, 
+ "NUMERO DO CONDOMINIO" text, 
+ "CODLOG DO IMOVEL" text, 
+ "NOME DE LOGRADOURO DO IMOVEL" text, 
+ "NUMERO DO IMOVEL" text, 
+ "COMPLEMENTO DO IMOVEL" text, 
+ "BAIRRO DO IMOVEL" text, 
+ "REFERENCIA DO IMOVEL" text, 
+ "CEP DO IMOVEL" text, 
+ "QUANTIDADE DE ESQUINAS/FRENTES" text, 
+ "FRACAO IDEAL" text, 
+ "AREA DO TERRENO" text, 
+ "AREA CONSTRUIDA" text, 
+ "AREA OCUPADA" text, 
+ "VALOR DO M2 DO TERRENO" text, 
+ "VALOR DO M2 DE CONSTRUCAO" text, 
+ "ANO DA CONSTRUCAO CORRIGIDO" text, 
+ "QUANTIDADE DE PAVIMENTOS" text, 
+ "TESTADA PARA CALCULO" text, 
+ "TIPO DE USO DO IMOVEL" text, 
+ "TIPO DE PADRAO DA CONSTRUCAO" text, 
+ "TIPO DE TERRENO" text, 
+ "FATOR DE OBSOLESCENCIA" text, 
+ "ANO DE INICIO DA VIDA DO CONTRIBUINTE" text, 
+ "MES DE INICIO DA VIDA DO CONTRIBUINTE" text, 
+ "FASE DO CONTRIBUINTE" text
+) SERVER files OPTIONS (
+        filename '/tmp/pg_io/br_sp_sp/IPTU_2020.csv',
+        format 'csv',
+        header 'true',
+        delimiter ';'
+);
+-- teste de volumetria:
+select count(*) from tmp_sp_spa2020.fwd_sp_sp_lotes_csv; -- 3498644
+-- teste de composição dos dados
+SELECT "NUMERO DO IMOVEL" obj_id, 
+       regexp_replace("NUMERO DO CONTRIBUINTE", '\-\d+$', '') obj_owner_id,
+       "NOME DE LOGRADOURO DO IMOVEL" as obj_streetname,
+       "NUMERO DO IMOVEL" as obj_housenum,
+       "CEP DO IMOVEL" as cep
+       -- , "BAIRRO DO IMOVEL" --col [15]
+FROM tmp_sp_spa2020.fwd_sp_sp_lotes_csv
+LIMIT 100;
+```
+Amostrando algumas das 3498644 linhas desta tabela:
+obj_id | obj_owner_id | obj_streetname | obj_housenum |    cep
+--------|--------------|----------------|-------------|---------
+ 13     | 0010030001   | R S CAETANO    | 13           | 01104-001
+ 19     | 0010030002   | R S CAETANO    | 19           | 01104-001
+ 27     | 0010030003   | R S CAETANO    | 27           | 01104-001
+ 33     | 0010030004   | R S CAETANO    | 33           | 01104-001
+...|...|...|...|...
+
