@@ -419,3 +419,11 @@ obj_id | obj_owner_id | obj_streetname | obj_housenum |    cep
  33     | 0010030004   | R S CAETANO    | 33           | 01104-001
 ...|...|...|...|...
 
+### Passo 3 - Carga de dados geométricos
+
+A carga por shape file requer conhecimento *a priori* do SRID (SIRGAS é 31983) e dos campos a serem utilizados.
+
+```sql
+SELECT gid, lo_setor || lo_quadra || lo_lote as obj_id, st_area(geom) as area, st_area(st_transform(geom,4326),true) as area2
+FROM sirgas_shp_lotes_01_agua_rasa;
+```
