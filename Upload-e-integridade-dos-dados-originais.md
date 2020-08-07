@@ -409,6 +409,15 @@ SELECT "NUMERO DO IMOVEL" obj_id,
        -- , "BAIRRO DO IMOVEL" --col [15]
 FROM tmp_sp_spa2020.fwd_sp_sp_lotes_csv
 LIMIT 100;
+CREATE TABLE sirgas_shp_lotes_iptu AS
+  SELECT "NUMERO DO IMOVEL" obj_id, 
+       regexp_replace("NUMERO DO CONTRIBUINTE", '\-\d+$', '') obj_owner_id,
+       "NOME DE LOGRADOURO DO IMOVEL" as obj_streetname,
+       "NUMERO DO IMOVEL" as obj_housenum,
+       "CEP DO IMOVEL" as cep
+       -- , "BAIRRO DO IMOVEL" --col [15]
+  FROM tmp_sp_spa2020.fwd_sp_sp_lotes_csv
+;
 ```
 Amostrando algumas das 3498644 linhas desta tabela:
 obj_id | obj_owner_id | obj_streetname | obj_housenum |    cep
@@ -421,9 +430,49 @@ obj_id | obj_owner_id | obj_streetname | obj_housenum |    cep
 
 ### Passo 3 - Carga de dados geométricos
 
-A carga por shape file requer conhecimento *a priori* do SRID (SIRGAS é 31983) e dos campos a serem utilizados.
+A carga por shape file requer conhecimento *a priori* do SRID (31983 é "SIRGAS 2000 / UTM zone 23S") e dos campos a serem utilizados.
 
 ```sql
-SELECT gid, lo_setor || lo_quadra || lo_lote as obj_id, st_area(geom) as area, st_area(st_transform(geom,4326),true) as area2
-FROM sirgas_shp_lotes_01_agua_rasa;
+CREATE VIEW vw_sirgas_shp_lotes_01_agua_rasa AS
+ SELECT gid, lo_setor || lo_quadra || lo_lote as obj_id, st_area(geom) as area, st_area(st_transform(geom,4326),true) as area2
+ FROM sirgas_shp_lotes_01_agua_rasa
+;
+SELECT count(*) n, count(distinct g.obj_id) n_dist, count(c.obj_owner_id) as n_join, count(distinct c.obj_owner_id) n_join_dist
+FROM vw_sirgas_shp_lotes_01_agua_rasa g LEFT JOIN sirgas_shp_lotes_iptu  c 
+    ON c.obj_owner_id =g.obj_id
+; -- 20997 |  20714 |  20338 |       20236
+SELECT gid, obj_id, round(area) as area_m2,  round((area2-area)::numeric,1) as diff
+FROM  vw_sirgas_shp_lotes_01_agua_rasa
+WHERE ABS(area-area2)>1 -- risco de imprecisão
+order by 3 desc;
+SELECT obj_id, count(*) n
+FROM vw_sirgas_shp_lotes_01_agua_rasa
+GROUP BY 1 order by 2 desc;
 ```
+As contagens mostram que nem todos lotes são registrados na tabela de IPTU, apesar de possuirem ID, ou seja, provavelmente é um ID de inscrição municipal. O número de duplicações é baixo, o mais simples seria fazer join dos lotes, mas há risco de serem cortados por ruas.
+
+n   | n_dist | n_join | n_join_dist
+-------|--------|-------|-------------
+ 20997 |  20714 |  20338 |       20236
+
+gid  |   obj_id   | area_m2  | diff
+-------|------------|-------|------
+  2181 | 0523430001 | 18367 |  3.0
+  9996 | 0530020001 | 16502 |  2.8
+ 20647 | 0520070001 | 15533 |  2.5
+ 12950 | 1020990015 | 13439 |  2.3
+ 18616 | 0523670001 | 12239 |  2.1
+  2491 | 0522830320 | 11303 |  1.8
+... |... | ...| ...
+
+Duplicações: podem ser condominios. Eventualmente só um (a sede) consta no IPTU.
+   obj_id   | n
+------------|---
+0520020000 | 8
+ 0523570000 | 6
+ 0520810000 | 6
+ 0310750000 | 6
+ 0320060000 | 6
+ 0522300000 | 6
+ 0540970000 | 5
+...|...
