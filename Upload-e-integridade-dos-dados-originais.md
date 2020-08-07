@@ -444,10 +444,17 @@ FROM vw_sirgas_shp_lotes_01_agua_rasa g LEFT JOIN sirgas_shp_lotes_iptu  c
 SELECT gid, obj_id, round(area) as area_m2,  round((area2-area)::numeric,1) as diff
 FROM  vw_sirgas_shp_lotes_01_agua_rasa
 WHERE ABS(area-area2)>1 -- risco de imprecisão
-order by 3 desc;
+order by 3 desc
+;
 SELECT obj_id, count(*) n
 FROM vw_sirgas_shp_lotes_01_agua_rasa
-GROUP BY 1 order by 2 desc;
+GROUP BY 1 order by 2 desc
+;
+SELECT g.obj_id, max((c.obj_owner_id is not null)::int) as has_join,   count(*) n
+FROM vw_sirgas_shp_lotes_01_agua_rasa g LEFT JOIN sirgas_shp_lotes_iptu  c 
+    ON c.obj_owner_id =g.obj_id
+GROUP BY 1  HAVING COUNT(*)>1
+order by 3 desc, 1; -- ~200 duplicados
 ```
 As contagens mostram que nem todos lotes são registrados na tabela de IPTU, apesar de possuirem ID, ou seja, provavelmente é um ID de inscrição municipal. O número de duplicações é baixo, o mais simples seria fazer join dos lotes, mas há risco de serem cortados por ruas.
 
@@ -466,13 +473,23 @@ gid  |   obj_id   | area_m2  | diff
 ... |... | ...| ...
 
 Duplicações: podem ser condominios. Eventualmente só um (a sede) consta no IPTU.
-   obj_id   | n
-------------|---
-0520020000 | 8
- 0523570000 | 6
- 0520810000 | 6
- 0310750000 | 6
- 0320060000 | 6
- 0522300000 | 6
- 0540970000 | 5
-...|...
+
+obj_id   | has_join | n
+------------|--------|---
+0520020000 |        0 | 8
+ 0310750000 |        0 | 6
+ 0320060000 |        0 | 6
+ 0520810000 |        0 | 6
+ 0522300000 |        0 | 6
+ 0523570000 |        0 | 6
+ 0520310000 |        0 | 5
+ 0540970000 |        0 | 5
+...|...|...
+ 0523080003 |        1 | 2
+ 0523500001 |        1 | 2
+ 0523510000 |        0 | 2
+ 0523510001 |        1 | 2
+ 0523520000 |        0 | 2
+...|...|...
+
+Quatro ou mais duplicações não apresentaram IPTU, mas com duas duplicações a relação com IPTU é frequente.
