@@ -143,8 +143,8 @@ CREATE or replace FUNCTION ingest.cityfolder_input_files(
 
   SELECT (row_number() OVER ())::int id,  
           cityname , fname, ctype,
-          fname ~* '\.(zip|gz|rar|geojson|csv|dwg)$' as is_validext,
-          fmeta
+          fname ~* '\.(zip|gz|rar|geojson|csv|dwg)$' AS is_validext,
+          fmeta || jsonb_build_object( 'ext', (regexp_match(fname,'\.([^/\.]+)$'))[1]  ) AS fmeta
   FROM ( -- t3:
 
     SELECT * FROM tres WHERE not((fmeta->'isdir')::boolean)
@@ -228,7 +228,7 @@ CREATE or replace FUNCTION ingest.read_hashsum(
 $f$  LANGUAGE SQL IMMUTABLE;
 -- SELECT hash, file from ingest.read_hashsum('/home/igor/BR-SP-SaoPaulo/input/lotes/sha256sum.txt');
 
-CREATE or replace FUNCTION ingest.cityfolder_input(
+CREATE or replace FUNCTION ingest.cityfolder_input( -- joined
   p_fpath text DEFAULT '/tmp/pg_io/',
   checksum_file text DEFAULT 'sha256sum.txt'
 ) RETURNS TABLE (fid int, cityname text, fname text, ctype text, is_valid boolean, fmeta jsonb) AS $f$
@@ -326,18 +326,33 @@ CREATE TABLE ingest.origin(
    fname text    NOT NULL,  -- filename
    fversion smallint NOT NULL DEFAULT 1, -- version counter
    ctype text, -- content type
-   is_valid boolean,
+   cmds text[],  -- uso posterior para guardar sequencia de comandos.
+   is_valid boolean NOT NULL DEFAULT false,
+   is_open boolean NOT NULL DEFAULT true,
    fmeta jsonb,
    ingest_instant timestamp DEFAULT now(),
    UNIQUE(fhash),
    UNIQUE(cityname,fname,fversion) -- ,kx_ingest_date=ingest_instant::date
 );
--- EXEMPLO:
+-- EXEMPLO:  -- DELETE FROM ingest.origin;
 INSERT INTO ingest.origin(fhash,cityname, fname, ctype, is_valid, fmeta)
  SELECT fmeta->>'hash', cityname, fname, ctype, is_valid, fmeta - 'hash'
  FROM ingest.cityfolder_input('/home/igor') 
  WHERE is_valid
 ON CONFLICT DO NOTHING;
+
+UPDATE ingest.origin SET cmds = array[
+           'mkdir -p /tmp/pg_io/eclusa/org'||id,
+           'cd /tmp/pg_io/eclusa/org'|| id,
+            CASE WHEN fmeta->>'ext'='zip' THEN concat('unzip -j ',fmeta->>'fpath','/',fname) ELSE '' END
+        ]
+WHERE is_open AND is_valid AND cmds IS NULL
+;
+UPDATE ingest.origin SET cmds = cmds ||  concat(
+     'shp2pgsql -s 31983 ', regexp_replace(fname,'\.([^\.\/]+)$',''),'.shp ingest.tmp_',id,' | psql ingest1'
+   )
+WHERE is_open AND is_valid AND array_length(cmds,1)=3 AND ctype='lotes'
+;
 ```
 ### Passo 2 - Carga de dados cadastrais
 Por ser mais simples, começamos pelos cadastrais. Poderão ser utilizados também para validar ou conferir a completeza dos dados geométricos.
@@ -400,24 +415,30 @@ CREATE FOREIGN TABLE tmp_sp_spa2020.fwd_sp_sp_lotes_csv(
 );
 -- teste de volumetria:
 select count(*) from tmp_sp_spa2020.fwd_sp_sp_lotes_csv; -- 3498644
--- teste de composição dos dados
-SELECT "NUMERO DO IMOVEL" obj_id, 
-       regexp_replace("NUMERO DO CONTRIBUINTE", '\-\d+$', '') obj_owner_id,
-       "NOME DE LOGRADOURO DO IMOVEL" as obj_streetname,
-       "NUMERO DO IMOVEL" as obj_housenum,
-       "CEP DO IMOVEL" as cep
-       -- , "BAIRRO DO IMOVEL" --col [15]
-FROM tmp_sp_spa2020.fwd_sp_sp_lotes_csv
-LIMIT 100;
+
 CREATE TABLE sirgas_shp_lotes_iptu AS
-  SELECT "NUMERO DO IMOVEL" obj_id, 
-       regexp_replace("NUMERO DO CONTRIBUINTE", '\-\d+$', '') obj_owner_id,
-       "NOME DE LOGRADOURO DO IMOVEL" as obj_streetname,
-       "NUMERO DO IMOVEL" as obj_housenum,
-       "CEP DO IMOVEL" as cep
+  SELECT num_imovel, 
+         CASE WHEN cond_num='00' THEN obj_id_item ELSE substr(obj_id_item,1,6)||'0000' END obj_id,
+         obj_id_item, digito, streetname, housenum, cep, cond_num
+  FROM (
+    SELECT "NUMERO DO IMOVEL" num_imovel, 
+       numcont[1] obj_id_item,
+       numcont[2] digito,
+       "NOME DE LOGRADOURO DO IMOVEL" as streetname,
+       "NUMERO DO IMOVEL" as housenum,
+       "CEP DO IMOVEL" as cep,
+       substr("NUMERO DO CONDOMINIO",1,2) as cond_num -- sem digito verificador
        -- , "BAIRRO DO IMOVEL" --col [15]
-  FROM tmp_sp_spa2020.fwd_sp_sp_lotes_csv
-;
+    FROM (
+      SELECT *, regexp_match("NUMERO DO CONTRIBUINTE", '^(\d+)(?:\-(\d+))?$') as numcont 
+      FROM tmp_sp_spa2020.fwd_sp_sp_lotes_csv
+    ) t
+  ) tt
+; -- 3498644
+CREATE VIEW vw_sirgas_shp_lotes_iptu AS
+ SELECT DISTINCT obj_id, cond_num, streetname, housenum, cep from sirgas_shp_lotes_iptu  
+; -- 1682264
+-- SELECT * FROM sirgas_shp_lotes_iptu  LIMIT 100;
 ```
 Amostrando algumas das 3498644 linhas desta tabela:
 obj_id | obj_owner_id | obj_streetname | obj_housenum |    cep
@@ -430,16 +451,43 @@ obj_id | obj_owner_id | obj_streetname | obj_housenum |    cep
 
 ### Passo 3 - Carga de dados geométricos
 
+```sql
+CASE WHEN ctype='lotes' and cconf=1 THEN '
+select id, cityname, fname from ingest.origin where is_valid and ctype='lotes';
+
+CREATE TABLE ingest.origin_table (
+  orig_id integer NOT NULL REFERENCES ingest.origin(id),
+  id serial PRIMARY KEY,
+  tabname text not null,
+  info jsonb -- command to create (ex. shp2pgsql) and configs
+);
+
+```
 A carga por shape file requer conhecimento *a priori* do SRID (31983 é "SIRGAS 2000 / UTM zone 23S") e dos campos a serem utilizados.
+No psql confira os esquemas vigentes com `\dn`. 
+```sh
+# rm -r /tmp/sandbox_ingestShapes2020
+mkdir -p /tmp/sandbox_ingestShapes2020
+cd /tmp/sandbox_ingestShapes2020
+# psql ...
+dtrx   /home/igor/BR-SP-SaoPaulo/input/lotes/SIRGAS_SHP_LOTES_*.zip 
+shp2pgsql -s 31983 SIRGAS_SHP_LOTES_03_ANHANGUERA.shp  | psql ingest1 # sem -I pois é temporária
 
 ```sql
-CREATE VIEW vw_sirgas_shp_lotes_01_agua_rasa AS
- SELECT gid, lo_setor || lo_quadra || lo_lote as obj_id, st_area(geom) as area, st_area(st_transform(geom,4326),true) as area2
- FROM sirgas_shp_lotes_01_agua_rasa
+CREATE or replace VIEW vw_sirgas_shp_lotes_geom AS
+ SELECT gid, lo_setor || lo_quadra || lo_lote as obj_id,
+       lo_condomi as cond_num,
+       st_area(geom) as area,
+       st_area(st_transform(geom,4326),true) as area2
+  FROM (
+  SELECT * FROM sirgas_shp_lotes_01_agua_rasa, (select id from ingest.origin where fhash='99d4b808f96562bba371188209618c1fde319dc499780a48256c2037e8c8d1f9') t1
+  UNION
+  SELECT * FROM sirgas_shp_lotes_02_alto_de_pinheiros
+ )  t
 ;
-SELECT count(*) n, count(distinct g.obj_id) n_dist, count(c.obj_owner_id) as n_join, count(distinct c.obj_owner_id) n_join_dist
-FROM vw_sirgas_shp_lotes_01_agua_rasa g LEFT JOIN sirgas_shp_lotes_iptu  c 
-    ON c.obj_owner_id =g.obj_id
+SELECT count(*) n, count(distinct g.obj_id) n_dist, count(c.obj_id) as n_join, count(distinct c.obj_id) n_join_dist
+FROM vw_sirgas_shp_lotes_geom  g LEFT JOIN vw_sirgas_shp_lotes_iptu  c 
+    ON c.obj_id =g.obj_id
 ; -- 20997 |  20714 |  20338 |       20236
 SELECT gid, obj_id, round(area) as area_m2,  round((area2-area)::numeric,1) as diff
 FROM  vw_sirgas_shp_lotes_01_agua_rasa
