@@ -53,3 +53,9 @@ Isso vai travar o terminal. Abrir outro para terminar o teste...
 1. Verificando se o JSON default (swagger) aparece na raiz, `wget -O -  http://localhost:3000 | more`.
 2. Verificando se o JSON da tabela teste aparece com `wget -O -  http://localhost:3000/vw01cln_city?limit=3| more`, que retorna 3 primeiros municípios.
 
+**Passo7.** Fechar o terminal (ou ^C) para implenentar  o PostgREST em modo persistente... e testar online.
+
+...
+
+**Passo8.** preparar no NGINX a chamada com URL amigável...
+
