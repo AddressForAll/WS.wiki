@@ -12,7 +12,7 @@ No filesystem basta fazer a carga do arquivo CSV:
 ```
 Na base, podemos supor `psql "postgres://postgres@localhost/dl03t_main"`, e que nela já estejam instaladas as extensions mais comumente utilizadas do projeto, ou seja, rodar inicializações SQL:
 ```sql
-CREATE extension IF NOT EXISTS postgis;
+-- CREATE extension IF NOT EXISTS postgis;
 CREATE extension IF NOT EXISTS adminpack;
 
 CREATE EXTENSION IF NOT EXISTS file_fdw;
