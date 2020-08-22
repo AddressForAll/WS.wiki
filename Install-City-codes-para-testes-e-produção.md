@@ -55,9 +55,16 @@ CREATE FOREIGN TABLE tmp_orig.fdw_br_city_codes (
    ,delimiter ','
    ,header 'true'
 );
+-- conferir CSV com 
+-- SELECT * FROM tmp_orig.fdw_br_city_codes LIMIT 10;
+
+CREATE or replace FUNCTION lexname_to_unix(p_lexname text) RETURNS text AS $$
+  SELECT string_agg(initcap(p),'') FROM regexp_split_to_table($1,'\.') t(p)
+$$ LANGUAGE SQL IMMUTABLE;
 ```
+
 ## Ingestão ou refresh
-O poblema de tabelas *core* é que não dá para atualizar com simples drop nem delete/insert. É preciso fazer um UPDATE bem controlado para não impactar nas demais tabelas e views. Abaixo supondo carga inicial, onde esse impacto não existe:
+O problema na atualização de tabelas *core* é que não dá para atualizar com simples DROP nem DELETE/INSERT. É preciso fazer um UPDATE bem controlado para não impactar nas demais tabelas e views. Abaixo supondo carga inicial, onde esse impacto não existe:
 
 ```sql
 INSERT INTO ingest.city(ibge_id,name,state,abbrev3,wikidata_id,lexlabel,isolabel_ext,ddd,info)
@@ -75,7 +82,7 @@ INSERT INTO ingest.city(ibge_id,name,state,abbrev3,wikidata_id,lexlabel,isolabel
             ) AS  info
   FROM tmp_orig.fdw_br_city_codes
 ON CONFLICT DO NOTHING
-;
+; -- 5570 municípios em agosto de 2020.
 ```
 
 
