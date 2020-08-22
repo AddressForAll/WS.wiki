@@ -30,20 +30,20 @@ PGRST_ROOT_SPEC= PGRST_RAW_MEDIA_TYPES=
 ]
 ```
 
-**Passo3.** Conferindo o que rola na porta eleita (acima indicada como `PGRST_SERVER_PORT=3000`). Primeiro ver como o localhost está se comportando no terminal, com `wget -O -  http://localhost | more` (retorna "Welcome to nginx!" ou qualquer outro HTML default). Aí conferir se a porta está em uso (precisa retornar erro "failed: Connection refused") com `wget -O -  http://localhost:3000 | more`.
-
-
-**Passo4.** Conferindo ou preparando dados de teste. Ver [[Install City codes para testes e produção]], onde temos garantia de `optim.city`. Então basta uma view no schema *public*, ou seja, 
+**Passo3.** Conferindo ou preparando dados de teste. Ver [[Install City codes para testes e produção]], onde temos garantia de `optim.city`. Então basta uma view no schema *API*, ou seja, 
 
 ```sql
-CREATE VIEW vw01cln_city AS SELECT * FROM optim.city; -- clone para schema public.
+CREATE VIEW api.city AS SELECT * FROM optim.city; -- só vai publicar no PostgREST se for membro do schema API.
 ```
+
+**Passo4.** Conferindo o que rola na porta eleita (acima indicada como `PGRST_SERVER_PORT=3000`). Primeiro ver como o localhost está se comportando no terminal, com `wget -O -  http://localhost | more` (retorna "Welcome to nginx!" ou qualquer outro HTML default). Aí conferir se a porta está em uso (precisa retornar erro "failed: Connection refused") com `wget -O -  http://localhost:3000 | more`.
 
 **Passo5.** Instalando na porta default (3000) com a base de dados desejada. Elegeremos aqui a base principal de teste, `dl03t_main`. Para ter certeza da *connection string*, basta ver se não dá erro em `psql "postgres://postgres@localhost/dl03t_main"`. Aproveitar e conferir com `\d` se existem tabelas gravadas no esquema desejado (eleito por hora o *public* que é o *default*).  Usando isso então na variável `PGRST_DB_URI`:
 ```sh
 sudo docker run --rm --net=host -p 3000:3000 \
   -e PGRST_DB_URI="postgres://postgres@localhost/dl03t_main" \
   -e PGRST_DB_ANON_ROLE="postgres" \
+  -e PGRST_DB_SCHEMA="api" \
   postgrest/postgrest
 ```
 Isso vai travar o terminal. Abrir outro para terminar o teste...
@@ -51,7 +51,7 @@ Isso vai travar o terminal. Abrir outro para terminar o teste...
 **Passo6.** Testando o PostgREST com nossos dados!
 
 1. Verificando se o JSON default (swagger) aparece na raiz, `wget -O -  http://localhost:3000 | more`.
-2. Verificando se o JSON da tabela teste aparece com `wget -O -  http://localhost:3000/vw01cln_city?limit=3| more`, que retorna 3 primeiros municípios.
+2. Verificando se o JSON da tabela teste aparece com `wget -O -  http://localhost:3000/city?limit=3| more`, que retorna 3 primeiros municípios.
 
 **Passo7.** Fechar o terminal (ou ^C) para implenentar  o PostgREST em modo persistente... e testar online.
 
