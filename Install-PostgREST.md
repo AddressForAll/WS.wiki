@@ -44,6 +44,7 @@ sudo docker run --rm --net=host -p 3101:3101 \
   -e PGRST_DB_URI="postgres://postgres@localhost/dl03t_main" \
   -e PGRST_DB_ANON_ROLE="postgres" \
   -e PGRST_DB_SCHEMA="api" \
+  -e PGRST_SERVER_PORT=3101 \
   postgrest/postgrest
 ```
 Isso vai travar o terminal. Abrir outro para terminar o teste...
