@@ -19,6 +19,7 @@ CREATE SERVER    IF NOT EXISTS files FOREIGN DATA WRAPPER file_fdw;
 
 CREATE schema    IF NOT EXISTS ingest;
 CREATE schema    IF NOT EXISTS tmp_orig;
+CREATE schema    IF NOT EXISTS api;
 
 -- -- -- -- -- --
 -- inicializações de tabela e leitor de dataset:
