@@ -1,6 +1,6 @@
 
 ## Testes 
-Testes no servidor, provavelmente com instalação parcial. Seguindo o (passo-a-passo do Guia/Install/Docker](http://postgrest.org/en/v7.0.0/install.html#docker).
+Testes no servidor, provavelmente com instalação parcial. Seguindo o [passo-a-passo do Guia/Install/Docker]:(http://postgrest.org/en/v7.0.0/install.html#docker).
 
 **Passo1.** `sudo docker pull postgrest/postgrest` resulta em
 ```
@@ -13,4 +13,15 @@ dbcbbf731db2: Pull complete
 Digest: sha256:2a10713acc388f9a64320443e949eb87a0424ab280e68c4ed4a6d0653c001586
 Status: Downloaded newer image for postgrest/postgrest:latest
 docker.io/postgrest/postgrest:latest
+```
+
+**Passo2.** Conferindo configurações default. `sudo docker inspect -f "{{.Config.Env}}" postgrest/postgrest` resulta em 
+```
+[PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+PGRST_DB_URI= PGRST_DB_SCHEMA=public PGRST_DB_ANON_ROLE= PGRST_DB_POOL=100 
+PGRST_DB_EXTRA_SEARCH_PATH=public PGRST_SERVER_HOST=*4 PGRST_SERVER_PORT=3000
+PGRST_OPENAPI_SERVER_PROXY_URI= PGRST_JWT_SECRET= PGRST_SECRET_IS_BASE64=false
+PGRST_JWT_AUD= PGRST_MAX_ROWS= PGRST_PRE_REQUEST= PGRST_ROLE_CLAIM_KEY=.role 
+PGRST_ROOT_SPEC= PGRST_RAW_MEDIA_TYPES=
+]
 ```
