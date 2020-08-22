@@ -64,22 +64,22 @@ Isso vai travar o terminal. Abrir outro para terminar o teste...
 # Endpoints da API PostgREST, exemplo com localhost
 #
 server {
-    server_name  api.exemplo.org;
-    root /var/www/dq/html;
+    server_name localhost;
+    root /var/www/;
     index index.php index.html index.htm;
 
     # JSON SQL & RPC:
     location /_sql.csv/ {
       proxy_set_header Accept 'text/csv';
-      proxy_pass http://localhost:3002/;
+      proxy_pass http://localhost:3101/;
     }
     location /_sql.json/ {
-      proxy_pass http://localhost:3002/;
+      proxy_pass http://localhost:3101/;
     }
     location /_sql/ {
-      proxy_pass http://localhost:3002/;
+      proxy_pass http://localhost:3101/;
     }
-} # \server
+} 
 
 
 **Passo9.** preparar tabelas do [state-codes](http://datasets.ok.org.br/state-codes) para fazer JOINs e obter uma primeira versão dos serviços de `OSM.codes/br`.
