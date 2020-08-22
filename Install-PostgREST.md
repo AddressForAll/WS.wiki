@@ -4,7 +4,7 @@ As decisões de proejeto na infraestrutura AddressForAll incluem:
 
 
 ## Testes 
-Testes no servidor, provavelmente com instalação parcial. Seguindo o [passo-a-passo do Guia/Install/Docker]:(http://postgrest.org/en/v7.0.0/install.html#docker).
+Testes no servidor, provavelmente com instalação parcial. Seguindo o [passo-a-passo do Guia/Install/Docker](http://postgrest.org/en/v7.0.0/install.html#docker)  e mais alguns relativos ao projeto.
 
 **Passo1.** `sudo docker pull postgrest/postgrest` resulta em
 ```
