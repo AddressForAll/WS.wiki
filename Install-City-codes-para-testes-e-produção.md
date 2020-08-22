@@ -4,7 +4,7 @@ Em geral a ingestão se dá numa das bases de ingestão, por exemplo `ingest1`, 
 ## Preparo prévio
 No filesystem basta fazer a carga do arquivo CSV:
 ```sh
-  # mkdir -p /tmp/pg_io; chmod 777  # para quem não criou 
+  # mkdir -p /tmp/pg_io; chmod 777 /tmp/pg_io # para quem não criou 
   cd /tmp/pg_io;
   rm br-city-codes*.*
   wget https://github.com/datasets-br/city-codes/raw/master/data/br-city-codes.csv
