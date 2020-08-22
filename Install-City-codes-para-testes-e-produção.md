@@ -85,4 +85,22 @@ ON CONFLICT DO NOTHING
 ; -- 5570 municípios em agosto de 2020.
 ```
 
+Para levar isso da ingestão para a tabela final `optim.city`  é preciso fazer os devidos UPDATES... Mas estamos supondo a carga inicial, de modo que basta fazer `ALTER TABLE`  mudando schema para `optim` ou clonando a tabela. Cabe lembrar que ["não existe milagre dos clones"](https://stackoverflow.com/a/6610763/287948), mas como é um projeto bem controlado, existe o milagre do `makefile` que gera as estruturas automaticamente. O que o make faz é repetir o CREATE TABLE para *optim* e dar um insert.
 
+```sql
+CREATE TABLE optim.city ( -- only current city
+  ibge_id int   NOT NULL PRIMARY KEY, -- BR official id, control
+  name    text  NOT NULL, --CHECK(length(name)<60), -- admin-level3
+  state   text  NOT NULL, -- CHECK(length(name)=2), -- UF, admin-level2
+  abbrev3 text,  --CHECK(length(name)<=3),
+  wikidata_id  bigint,  --  from '^Q\d+'
+  lexlabel     text NOT NULL,  -- cache from name. 'sao.paulo'
+  isolabel_ext text NOT NULL,  -- cache from name and state. BR-SP-SaoPaulo
+  ddd          integer,
+  info JSONb, -- postalCode_ranges, notes,   creation, extinction
+  UNIQUE(state,name),
+  UNIQUE(state,lexlabel)
+);
+-- IF EMPTY:
+INSERT INTO optim.city SELECT * FROM ingest.city;
+```
