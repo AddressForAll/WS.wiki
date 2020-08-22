@@ -1,3 +1,7 @@
+As decisões de proejeto na infraestrutura AddressForAll incluem:
+* uso do PostgreSQL v12 (+PostGIS etc.) em ambiente UBUNTU 20 LTS, direto (sem dockagem).
+* uso do [PostgREST v7.0](http://postgrest.org/en/v7.0.0), **dockado** e conectado ao PostgreSQL principal (não-dockado). <br>No Guia essa opção é descrita como *"run the PostgREST container (...) with an existing external database"* ou *"... connect it to an existing native database on the host"*.
+
 
 ## Testes 
 Testes no servidor, provavelmente com instalação parcial. Seguindo o [passo-a-passo do Guia/Install/Docker]:(http://postgrest.org/en/v7.0.0/install.html#docker).
