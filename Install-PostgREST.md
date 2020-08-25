@@ -53,7 +53,7 @@ Isso vai travar o terminal. Abrir outro para terminar o teste...
 
 1. Verificando se o JSON default (swagger) aparece na raiz, `wget -O -  http://localhost:3101 | more`.
 2. Verificando se o JSON da tabela teste aparece com `wget -O -  http://localhost:3101/city?limit=3| more`, que retorna 3 primeiros municípios.
-3. Verificando se automático também para VIEWs (abaixo), `wget -O -  http://localhost:3101/dim_state | more`
+3. Verificando se automático também para agregações (abaixo), `wget -O -  http://localhost:3101/dim_state | more`
 
 ```sql
 CREATE VIEW api.dim_state AS
