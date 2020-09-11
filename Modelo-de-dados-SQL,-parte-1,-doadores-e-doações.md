@@ -2,6 +2,8 @@ Os dados das tabelas abaixo tem sido mantidos por planilhas e sua atualização,
 
 Os arquivos comuns também precisam ficar desmembrados de tal maneira que cada arquivo seja relativo a uma cidade. Arquivos excepcionais podem requerer unidade admistrativa maior (ver casos como o Planet-BR ou IBGE Rural).
 
+Ver também [[Doadores e doações, workflow na Eclusa]].
+
 ```sql
 CREATE TABLE optim.donor (
   id serial NOT NULL primary key,
