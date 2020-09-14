@@ -1,6 +1,8 @@
 O _dataset_ https://datasets.ok.org.br/city-codes é um dos "core datasets" em ambos, Projeto OSMcodes-BR e Projeto AddressForAll-BR.
 Em geral a ingestão se dá numa das bases de ingestão, por exemplo `ingest1`, de modo que seu conteúdo pode também ser normalizado como tabela `city` do esquema *ingest*  de transferência. 
 
+Ver complementação com OSM_ID por https://github.com/datasets-br/city-codes/wiki/Ingest%C3%A3o-dump_wikidata-no-PostgreSQL
+
 ## Preparo prévio
 No filesystem basta fazer a carga do arquivo CSV:
 ```sh
