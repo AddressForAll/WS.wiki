@@ -17,7 +17,10 @@ from planet_osm_polygon p inner join optim.jurisdiction j
      ON  -p.osm_id=j.osm_id and p.tags->'IBGE:GEOCODIGO' ~ '^\d+$' 
      and (p.tags->'IBGE:GEOCODIGO')::bigint=jurisd_local_id
 ;
+-- test:
+select * from eclusa.cityfolder_input('igor');
 ```
 
 ... Trazer todas as donatedPack e interseções BBOX com municipio
+
 
