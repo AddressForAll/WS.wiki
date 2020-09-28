@@ -73,3 +73,12 @@ pg_dump  --format plain --verbose --file "/tmp/pg_io/transport02.sql" \
          dl01t_osm
 psql dl03t_main < "/tmp/pg_io/transport02.sql"
 ```
+
+Para indexar na base dl03t_main:
+```sql
+CREATE INDEX on osm_point USING GIN(jtags);
+CREATE INDEX on osm_road  USING GIN(jtags);
+CREATE INDEX on osm_poly  USING GIN(jtags);
+CREATE INDEX ON osm_road  USING GIST (geom);
+CREATE INDEX ON osm_poly  USING GIST (geom);
+```
