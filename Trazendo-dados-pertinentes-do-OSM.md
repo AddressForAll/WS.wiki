@@ -56,13 +56,20 @@ CREATE TABLE osm_point AS
   from planet_osm_point p inner join vw01_osm_city c
        ON p.way && c.geom and st_intersects(p.way,c.geom) 
 ;
+CREATE TABLE osm_poly AS
+  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+          hstore_to_jsonb_loose(p.tags) || jsonb_build_object('z_order',p.z_order) as jtags,
+          p.way as geom
+  from planet_osm_polygon p inner join vw01_osm_city c
+       ON st_area(p.way,true)<300000000 AND (p.way && c.geom) AND st_contains(c.geom,p.way)
+;
 ```
 
 ## de volta com material osm na base dl03
 
 ```sh
 pg_dump  --format plain --verbose --file "/tmp/pg_io/transport02.sql" \
-         -t osm_city -t osm_road -t osm_point \
+         -t osm_city -t osm_road -t osm_point -t osm_poly \
          dl01t_osm
 psql dl03t_main < "/tmp/pg_io/transport02.sql"
 ```
