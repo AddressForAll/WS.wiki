@@ -21,6 +21,12 @@ from planet_osm_polygon p inner join optim.jurisdiction j
 select * from eclusa.cityfolder_input('igor');
 ```
 
-... Trazer todas as donatedPack e interseções BBOX com municipio
+... Trazer todos municípios de `optim.origin` e interseções com respectivas BBOX.
+
+```sql
+select array_agg(distinct jurisd_osm_id) from optim.origin; -- resulta em 
+select unnest('{242324,242397,242595,296625,296650,297533,297564,297599,297611,297687,297897,297919,297968,297991,297995,298019,298216,298227,298253,298285,298413,298424,298426,298442,298470,303585,314856,326253,334022,368782,368786,1825815,1825817,1826737,2220782,2220789}'::bigint[]) as osm_id;
+```
+
 
 
