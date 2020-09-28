@@ -39,7 +39,30 @@ CREATE VIEW vw01_osm_city AS
   WHERE osm_id IN (  -- positivo
    select unnest('{242324,242397,242595,296625,296650,297533,297564,297599,297611,297687,297897,297919,297968,297991,297995,298019,298216,298227,298253,298285,298413,298424,298426,298442,298470,303585,314856,326253,334022,368782,368786,1825815,1825817,1826737,2220782,2220789}'::bigint[]) as osm_id);
 ```
+## trazendo ruas e nodes
 
+```sql
+CREATE TABLE osm_road AS 
+  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+          hstore_to_jsonb_loose(p.tags) || jsonb_build_object('z_order',p.z_order) as jtags,
+          p.way as geom
+  from planet_osm_roads p inner join vw01_osm_city c
+       ON p.way && c.geom and st_intersects(p.way,c.geom) 
+;
+CREATE TABLE osm_point AS 
+  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+          hstore_to_jsonb_loose(p.tags) || jsonb_build_object('z_order',p.z_order) as jtags,
+          p.way as geom
+  from planet_osm_point p inner join vw01_osm_city c
+       ON p.way && c.geom and st_intersects(p.way,c.geom) 
+;
+```
 
+## de volta com material osm na base dl03
 
-
+```sh
+pg_dump  --format plain --verbose --file "/tmp/pg_io/transport02.sql" \
+         -t osm_city -t osm_road -t osm_point \
+         dl01t_osm
+psql dl03t_main < "/tmp/pg_io/transport02.sql"
+```
