@@ -65,14 +65,13 @@ CREATE TABLE osm_poly AS
        ON st_area(p.way,true)<300000000 AND (p.way && c.geom) AND st_contains(c.geom,p.way)
        -- mais usado = p.tags?'building'
 ;
-
 CREATE TABLE osm_road AS
   select  p.osm_id, c.osm_id as jurisdiction_osm_id,
           hstore_to_jsonb_loose(p.tags) || jsonb_build_object('z_order',p.z_order) as jtags,
           p.way as geom
   from planet_osm_line p inner join vw01_osm_city c
        ON p.way && c.geom and st_intersects(p.way,c.geom)
-  WHERE p.tags?'highway' AND not(r.jtags?'boundary') 
+  WHERE p.tags?'highway' AND not(p.tags?'boundary') 
         AND p.tags->'highway' !~ '^(footway|path|cycleway|raceway|track|bridleway|footway)$'
         --  "highway=pedestrian" é calçadão, que vale como via
 ;
@@ -89,17 +88,21 @@ CREATE TABLE osm_road_quadra AS
 ## de volta com material osm na base dl03
 
 ```sh
+#rm "/tmp/pg_io/transport02.sql"
 pg_dump  --format plain --verbose --file "/tmp/pg_io/transport02.sql" \
-         -t osm_city -t osm_road -t osm_point -t osm_poly \
+		 -t osm_city -t osm_road_lixo -t osm_point -t osm_poly -t osm_road  -t osm_road_quadra \
          dl01t_osm
 psql dl03t_main < "/tmp/pg_io/transport02.sql"
 ```
 
 Para indexar na base dl03t_main:
 ```sql
-CREATE INDEX on osm_point USING GIN(jtags);
-CREATE INDEX on osm_road  USING GIN(jtags);
-CREATE INDEX on osm_poly  USING GIN(jtags);
+CREATE INDEX on osm_road_lixo  USING GIN(jtags);
+CREATE INDEX on osm_point      USING GIN(jtags);
+CREATE INDEX on osm_poly       USING GIN(jtags);
+CREATE INDEX on osm_road       USING GIN(jtags);
+CREATE INDEX on osm_road_quadra USING GIN(jtags);
+CREATE INDEX ON osm_city USING GIST (geom);
 CREATE INDEX ON osm_road  USING GIST (geom);
 CREATE INDEX ON osm_poly  USING GIST (geom);
 ```
