@@ -42,23 +42,24 @@ CREATE VIEW vw01_osm_city AS
 ## trazendo ruas e nodes
 
 ```sql
+-- DROP TABLE osm_road_lixo; DROP TABLE osm_point; DROP TABLE osm_poly; DROP TABLE osm_road; DROP TABLE osm_road_quadra;
+
 CREATE TABLE osm_road_lixo AS 
-  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+  select DISTINCT p.osm_id, c.osm_id as jurisdiction_osm_id,
           (hstore_to_jsonb_loose(p.tags) -'osm_user' -'osm_version' -'osm_changeset') || jsonb_build_object('z_order',p.z_order) as jtags,
           p.way as geom
   from planet_osm_roads p inner join vw01_osm_city c
        ON p.way && c.geom and st_intersects(p.way,c.geom) 
 ; -- trazendo poucos casos, baixa confiabilidade.
-
 CREATE TABLE osm_point AS 
-  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+  select DISTINCT p.osm_id, c.osm_id as jurisdiction_osm_id,
           (hstore_to_jsonb_loose(p.tags) -'osm_user' -'osm_version' -'osm_changeset') || jsonb_build_object('z_order',p.z_order) as jtags,
           p.way as geom
   from planet_osm_point p inner join vw01_osm_city c
        ON p.way && c.geom and st_intersects(p.way,c.geom) 
 ;
 CREATE TABLE osm_poly AS
-  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+  select DISTINCT p.osm_id, c.osm_id as jurisdiction_osm_id,
           (hstore_to_jsonb_loose(p.tags) -'osm_user' -'osm_version' -'osm_changeset') || jsonb_build_object('z_order',p.z_order) as jtags,
           p.way as geom
   from planet_osm_polygon p inner join vw01_osm_city c
@@ -66,7 +67,7 @@ CREATE TABLE osm_poly AS
        -- mais usado = p.tags?'building'
 ;
 CREATE TABLE osm_road AS
-  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+  select DISTINCT p.osm_id, c.osm_id as jurisdiction_osm_id,
           hstore_to_jsonb_loose(p.tags) || jsonb_build_object('z_order',p.z_order) as jtags,
           p.way as geom
   from planet_osm_line p inner join vw01_osm_city c
@@ -76,7 +77,7 @@ CREATE TABLE osm_road AS
         --  "highway=pedestrian" é calçadão, que vale como via
 ;
 CREATE TABLE osm_road_quadra AS
-  select  p.osm_id, c.osm_id as jurisdiction_osm_id,
+  select DISTINCT p.osm_id, c.osm_id as jurisdiction_osm_id,
           hstore_to_jsonb_loose(p.tags) || jsonb_build_object('z_order',p.z_order) as jtags,
           p.way as geom
   from planet_osm_line p inner join vw01_osm_city c
@@ -85,7 +86,9 @@ CREATE TABLE osm_road_quadra AS
 ;
 ```
 
-## de volta com material osm na base dl03
+*Distinct* é redundante, haverão duplicações por conta dos elementos comuns de fronteira. 
+
+## De volta com material osm na base dl03
 
 ```sh
 #rm "/tmp/pg_io/transport02.sql"
