@@ -1,5 +1,7 @@
 Apenas os municípios em uso requerem dados do OSM. O próprio OSM requer uma versão mais atualizada para se obter seus dados.
 
+Ver também https://github.com/AddressForAll/geoterm/wiki  e [[Cruzando dados novos com os do OSM e correios]].
+
 ## preparo
 
 Levando a `optim.jurisdiction` para a  base dl01t_osm e conferindo municípios disponíveis.
