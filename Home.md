@@ -1,2 +1,2 @@
-Paulo, experimente fazer suas anotações de rascunho por aqui.
+Wiki do projeto WS, ver itens na lateral.
 
