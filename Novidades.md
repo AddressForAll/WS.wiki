@@ -1,4 +1,6 @@
-Novidades sobre os redirecionamentos e *webservices* nos nomes de dominio do Instituto AddressForAll:
+Novidades sobre os redirecionamentos e *webservices* nos nomes de dominio do Instituto AddressForAll.
+
+## Redirecionamentos
 
 * `tv.addressforall.org` esta funcionando, por hora redireciona apenas Youtube, mas *downloads* e outros  fornecedores de *streaming* podem ser utilizados.
 
@@ -20,4 +22,25 @@ Novidades sobre os redirecionamentos e *webservices* nos nomes de dominio do Ins
 
 * `git-raw.addressforall.org` esta funcionando, permite o *download* direto de dados brutos. No exemplo acima, se queremos nao a pagina HTML do Github mas o arquivo `br-donor.csv`, basta remover o `/blob`, ou seja, sera simplesmente<br/>http://git-raw.addressforall.org/digital-preservation-BR/master/data/in/br-donor.csv
 
+## API teste
 
+A base *testing*, `dl03t_main`, eh utilizada no dia a dia do desenvolvimento e manutencao.  Principais dispositivos ativos, falta o recheio com tabelas e funcoes.
+
+APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
+
+* http://api-test.addressforall.org/v1/ Bug (no futuro catalogo)
+* Eclusa, exemplos. http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor/0
+
+API geral de consulta aa base ou seu catalogo:
+
+* http://api-test.addressforall.org no futuro vai listar os nomes do primeiro nivel e indicar como solicitar help dos demais
+* http://api-test.addressforall.org/_sql ou http://api-test.addressforall.org/_sql.json , catalogo geral em JSON 
+* http://api-test.addressforall.org/_sql.csv , catalogo geral em CSV 
+* `http://api-test.addressforall.org/_sql/{query}` Roda query SQL de tabela valida (conforme catalogo geral). Por exemplo http://api-test.addressforall.org/_sql/donor?select=id,legalname,url&limit=10
+* `http://api-test.addressforall.org/_sql.csv/{query}` mesmo que `/_sql/{query}` porem retornando formato CSV.
+
+## API estavel
+
+Por hora apenas amostra em  http://api.addressforall.org/_sql/
+
+Assim que a base DL03 estiver consolidada poderemos promovela-la a DL04.
