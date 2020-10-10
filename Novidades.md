@@ -17,3 +17,7 @@ Novidades sobre os redirecionamentos e *webservices* nos nomes de dominio do Ins
     - Git específico,  http://git.addressforall.org/digital-preservation
     - Arquivo específico,  http://git.addressforall.org/digital-preservation-BR/blob/master/data/in/br-donor.csv
     - Git diferenciado,  http://git.addressforall.org/licenses
+
+* `git-raw.addressforall.org` esta funcionando, permite o *download* direto de dados brutos. No exemplo acima, se queremos nao a pagina HTML do Github mas o arquivo `br-donor.csv`, basta remover o `/blob`, ou seja, sera simplesmente<br/>http://git-raw.addressforall.org/digital-preservation-BR/master/data/in/br-donor.csv
+
+
