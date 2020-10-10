@@ -11,3 +11,9 @@ Novidades sobre os redirecionamentos e *webservices* nos nomes de dominio do Ins
     - [preserv.addressforall.org/download/079c405*.geojson](http://preserv.addressforall.org/download/079c4057762797ae4e046e330e1053e1dcf3cbb411c617772be44049764b60f0.geojson)
     - [preserv.addressforall.org/download/08074d0*.kmz](http://preserv.addressforall.org/download/08074d0c4cf032ffbaf8f6c0596afd637ea5be38280d0b943d00eddec4451a88.kmz)
     - [preserv.addressforall.org/download/f0fd316*.pdf](http://preserv.addressforall.org/download/f0fd316ff8482ded50be8c537c48c17c6114c6844a6b76a0e99335a0288a60e7.pdf)
+
+* `git.addressforall.org` esta funcionando. Exemplos:
+    - Geral http://git.addressforall.org
+    - Git específico,  http://git.addressforall.org/digital-preservation
+    - Arquivo específico,  http://git.addressforall.org/digital-preservation-BR/blob/master/data/in/br-donor.csv
+    - Git diferenciado,  http://git.addressforall.org/licenses
