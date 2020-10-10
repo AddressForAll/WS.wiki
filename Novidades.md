@@ -5,4 +5,9 @@ Novidades sobre os webservices nos nomes de dominio do Instituto AddressForAll:
     - Canal http://tv.addressforall.org
     - Video específico,  http://tv.addressforall.org/MXzDtA48rdo 
 
-* ....
+* `preserv.addressforall.org` esta funcionando no modo download, ou seja, permite fazer download a partir do nome completo do arquivo. Exemplos: 
+    - [preserv.addressforall.org/download/058a602*.rar](http://preserv.addressforall.org/download/058a6022054e8b3f9ba81f25f7511b58cbd4ad616b0510033b917f3f7f9f23d5.rar)
+    - [preserv.addressforall.org/download/076312e*.zip](http://preserv.addressforall.org/download/076312ec9decde9d854e0cd6913e3706703373500e129e39cd80c1b25dbead45.zip)
+    - [preserv.addressforall.org/download/079c405*.geojson](http://preserv.addressforall.org/download/079c4057762797ae4e046e330e1053e1dcf3cbb411c617772be44049764b60f0.geojson)
+    - [preserv.addressforall.org/download/08074d0*.kmz](http://preserv.addressforall.org/download/08074d0c4cf032ffbaf8f6c0596afd637ea5be38280d0b943d00eddec4451a88.kmz)
+    - [preserv.addressforall.org/download/f0fd316*.pdf](http://preserv.addressforall.org/download/f0fd316ff8482ded50be8c537c48c17c6114c6844a6b76a0e99335a0288a60e7.pdf)
