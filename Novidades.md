@@ -29,7 +29,12 @@ A base *testing*, `dl03t_main`, eh utilizada no dia a dia do desenvolvimento e m
 APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
 
 * http://api-test.addressforall.org/v1/ Bug (no futuro catalogo)
-* Eclusa, exemplos. http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor/0
+* Eclusa, exemplos. 
+     - http://api-test.addressforall.org/v1/eclusa/checkuserdir/peter
+     - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor/0
+     - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor
+     - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step2/igor
+     - ...
 
 API geral de consulta aa base ou seu catalogo:
 
