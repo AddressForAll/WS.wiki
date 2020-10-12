@@ -36,6 +36,21 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step2/igor
      - ...
 
+* View Core, Jurisdiction, exemplos:
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-MG-BHE
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SJC
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SaoJoseCampos
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/br;sp;sao.jose.campos
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/298019
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/br/3549904
+     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/76/3549904
+* View Core, Donor, exemplos:
+     - http://api-test.addressforall.org/v1/vw_core/donor/1
+     - http://api-test.addressforall.org/v1/vw_core/donor/IBGE
+     - http://api-test.addressforall.org/v1/vw_core/donor/cnpj:33787094000140
+     - http://api-test.addressforall.org/v1/vw_core/donor/Q268072
+
+
 API geral de consulta aa base ou seu catalogo:
 
 * http://api-test.addressforall.org no futuro vai listar os nomes do primeiro nivel e indicar como solicitar help dos demais
