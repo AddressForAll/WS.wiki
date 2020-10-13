@@ -47,6 +47,9 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - http://api-test.addressforall.org/v1/vw_core/jurisdiction/76/3549904
 
 * View Core, **Jurisdiction** listagem (completa ou com filtro), exemplos:
+     - (free) http://api-test.addressforall.org/v1/vw_core/jurisdiction/isolabel_ext.lk.BR-SP-Ad
+     - (second level) http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.lk.BR
+     - (free) http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.eq.INT
 
 * View Core, **Donor** item, exemplos:
      - http://api-test.addressforall.org/v1/vw_core/donor/1
