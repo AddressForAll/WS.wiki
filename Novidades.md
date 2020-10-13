@@ -71,6 +71,10 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - http://api-test.addressforall.org/v1/vw_core/origin/donor_id.eq.24
      - http://api-test.addressforall.org/v1/vw_core/origin/donor_shortname.eq.SP-ITU
 
+* View Core, **Origin** item, exemplos:
+     - http://api-test.addressforall.org/v1/vw_core/origin/sha256:c35e3b28
+     - http://api-test.addressforall.org/v1/vw_core/origin/5524
+
 API geral de consulta aa base ou seu catalogo:
 
 * http://api-test.addressforall.org no futuro vai listar os nomes do primeiro nivel e indicar como solicitar help dos demais
