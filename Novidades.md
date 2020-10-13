@@ -65,9 +65,18 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - http://api-test.addressforall.org/v1/vw_core/donor/url~SC.gov
      - http://api-test.addressforall.org/v1/vw_core/donor/shortname~SP-S
 
-* View Core, **Origin** item, exemplos:
-     - http://api-test.addressforall.org/v1/vw_core/origin/sha256:c35e3b28
-     - http://api-test.addressforall.org/v1/vw_core/origin/5524
+* View Core, **Origin** listagem (completa ou com filtro), exemplos:
+     - http://api-test.addressforall.org/v1/vw_core/origin/jurisd_state.eq.SP
+     - http://api-test.addressforall.org/v1/vw_core/origin/jurisd_isolabel_ext.eq.BR-SP-Itu
+     - http://api-test.addressforall.org/v1/vw_core/origin/jurisd_osm_id.eq.298216
+
+
+          WHEN t1.p[1] LIKE 'jurisd_osm_id.eq._%'       THEN t2.jurisd_osm_id=substr(t1.p[1],18)::bigint
+          WHEN t1.p[1] LIKE 'jurisd_isolabel_ext.eq._%' THEN upper(t2.jurisd_isolabel_ext)=upper(substr(t1.p[1],24))
+          WHEN t1.p[1]~'^donor_id\.eq\.+$' THEN t2.donor_id=substr(t1.p[1],13)::int
+          WHEN t1.p[1]~'^donor_shortname\.eq\.+$' THEN t2.donor_shortname=upper(substr(t1.p[1],20))
+          WHEN t1.p[1]~'^jurisd_state\.eq\..+$' THEN
+
 
 API geral de consulta aa base ou seu catalogo:
 
