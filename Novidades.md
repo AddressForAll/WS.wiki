@@ -37,6 +37,8 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - ([htm](http://api-test.addressforall.org/v1.htm/eclusa/checkuserfiles_step2/igor)) http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step2/igor
      - ...
 
+* **Nav Eclusa**, exclusivamente HTML, implementando certa navegabilidade pelas APIs da Eclusa. <br/>http://api-test.addressforall.org/v1.htm/nav_eclusa
+
 * View Core, **Jurisdiction** item, exemplos:
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/BR-MG-BHE))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-MG-BHE
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/BR-SP-SJC))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SJC
@@ -65,6 +67,8 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/url~SC.gov)) http://api-test.addressforall.org/v1/vw_core/donor/url~SC.gov
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/shortname~SP-S)) http://api-test.addressforall.org/v1/vw_core/donor/shortname~SP-S
 
+* **Nav Core Donor**, exclusivamente HTML, implementando certa navegabilidade pelas APIs da Eclusa. <br/>http://api-test.addressforall.org/v1.htm/nav_core/donor
+
 * View Core, **Origin** listagem (completa ou com filtro), exemplos:
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/jurisd_state.eq.SP)) http://api-test.addressforall.org/v1/vw_core/origin/jurisd_state.eq.SP
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/jurisd_isolabel_ext.eq.BR-SP-Itu)) http://api-test.addressforall.org/v1/vw_core/origin/jurisd_isolabel_ext.eq.BR-SP-Itu
@@ -74,6 +78,8 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
 * View Core, **Origin** item, exemplos:
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/sha256:c35e3b28)) http://api-test.addressforall.org/v1/vw_core/origin/sha256:c35e3b28
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/5524)) http://api-test.addressforall.org/v1/vw_core/origin/5524
+
+* **Nav Core Origin**, exclusivamente HTML, implementando certa navegabilidade pelas APIs da Eclusa. <br/>http://api-test.addressforall.org/v1.htm/nav_core/origin
 
 API geral de consulta aa base ou seu catalogo:
 
