@@ -31,39 +31,39 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
 * http://api-test.addressforall.org/v1/ Bug (no futuro catalogo)
 
 * **Eclusa**, exemplos. 
-     - http://api-test.addressforall.org/v1/eclusa/checkuserdir/peter
-     - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor/0
-     - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor
-     - http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step2/igor
+     - ([htm](http://api-test.addressforall.org/v1.htm/eclusa/checkuserdir/peter)) http://api-test.addressforall.org/v1/eclusa/checkuserdir/peter
+     - ([htm](http://api-test.addressforall.org/v1.htm/eclusa/checkuserfiles_step1/igor/0)) http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor/0
+     - ([htm](http://api-test.addressforall.org/v1.htm/eclusa/checkuserfiles_step1/igor)) http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step1/igor
+     - ([htm](http://api-test.addressforall.org/v1.htm/eclusa/checkuserfiles_step2/igor)) http://api-test.addressforall.org/v1/eclusa/checkuserfiles_step2/igor
      - ...
 
 * View Core, **Jurisdiction** item, exemplos:
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-MG-BHE
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SJC
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SaoJoseCampos
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/br;sp;sao.jose.campos
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/298019
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/br/3549904
-     - http://api-test.addressforall.org/v1/vw_core/jurisdiction/76/3549904
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/BR-MG-BHE))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-MG-BHE
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/BR-SP-SJC))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SJC
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/BR-SP-SaoJoseCampos)) http://api-test.addressforall.org/v1/vw_core/jurisdiction/BR-SP-SaoJoseCampos
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/br;sp;sao.jose.campos))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/br;sp;sao.jose.campos
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/298019))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/298019
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/br/3549904)) http://api-test.addressforall.org/v1/vw_core/jurisdiction/br/3549904
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/76/3549904))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/76/3549904
 
 * View Core, **Jurisdiction** listagem (completa ou com filtro), exemplos:
-     - (free) http://api-test.addressforall.org/v1/vw_core/jurisdiction/isolabel_ext.lk.BR-SP-Ad
-     - (second level) http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.lk.BR
-     - (free) http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.eq.INT
+     - free ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/isolabel_ext.lk.BR-SP-Ad))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/isolabel_ext.lk.BR-SP-Ad
+     - second level ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/parent_abbrev.lk.BR))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.lk.BR
+     - free ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/parent_abbrev.eq.INT))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.eq.INT
 
 * View Core, **Donor** item, exemplos:
-     - http://api-test.addressforall.org/v1/vw_core/donor/1
-     - http://api-test.addressforall.org/v1/vw_core/donor/IBGE
-     - http://api-test.addressforall.org/v1/vw_core/donor/cnpj:33787094000140
-     - http://api-test.addressforall.org/v1/vw_core/donor/Q268072
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/1))  http://api-test.addressforall.org/v1/vw_core/donor/1
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/IBGE)) http://api-test.addressforall.org/v1/vw_core/donor/IBGE
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/cnpj:33787094000140)) http://api-test.addressforall.org/v1/vw_core/donor/cnpj:33787094000140
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/Q268072)) http://api-test.addressforall.org/v1/vw_core/donor/Q268072
 
 * View Core, **Donor** listagem (completa ou com filtro), exemplos:
-     - http://api-test.addressforall.org/v1/vw_core/donor/
-     - http://api-test.addressforall.org/v1/vw_core/donor/scope~BR-SP
-     - http://api-test.addressforall.org/v1/vw_core/donor/legalname~Prefeitura+Municipal+DE+V
-     - http://api-test.addressforall.org/v1/vw_core/donor/legalname~Vila
-     - http://api-test.addressforall.org/v1/vw_core/donor/url~SC.gov
-     - http://api-test.addressforall.org/v1/vw_core/donor/shortname~SP-S
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/)) http://api-test.addressforall.org/v1/vw_core/donor/
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/scope.lk.BR-SP)) http://api-test.addressforall.org/v1/vw_core/donor/scope.lk.BR-SP
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/legalname.lk.Prefeitura+Municipal+DE+V)) http://api-test.addressforall.org/v1/vw_core/donor/legalname.lk.Prefeitura+Municipal+DE+V
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/legalname.lk.Vila)) http://api-test.addressforall.org/v1/vw_core/donor/legalname.lk.Vila
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/url~SC.gov)) http://api-test.addressforall.org/v1/vw_core/donor/url~SC.gov
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/shortname~SP-S)) http://api-test.addressforall.org/v1/vw_core/donor/shortname~SP-S
 
 * View Core, **Origin** listagem (completa ou com filtro), exemplos:
      - http://api-test.addressforall.org/v1/vw_core/origin/jurisd_state.eq.SP
