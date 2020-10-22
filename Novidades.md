@@ -66,14 +66,14 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/donor/shortname~SP-S)) http://api-test.addressforall.org/v1/vw_core/donor/shortname~SP-S
 
 * View Core, **Origin** listagem (completa ou com filtro), exemplos:
-     - http://api-test.addressforall.org/v1/vw_core/origin/jurisd_state.eq.SP
-     - http://api-test.addressforall.org/v1/vw_core/origin/jurisd_isolabel_ext.eq.BR-SP-Itu
-     - http://api-test.addressforall.org/v1/vw_core/origin/donor_id.eq.24
-     - http://api-test.addressforall.org/v1/vw_core/origin/donor_shortname.eq.SP-ITU
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/jurisd_state.eq.SP)) http://api-test.addressforall.org/v1/vw_core/origin/jurisd_state.eq.SP
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/jurisd_isolabel_ext.eq.BR-SP-Itu)) http://api-test.addressforall.org/v1/vw_core/origin/jurisd_isolabel_ext.eq.BR-SP-Itu
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/donor_id.eq.24)) http://api-test.addressforall.org/v1/vw_core/origin/donor_id.eq.24
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/donor_shortname.eq.SP-ITU)) http://api-test.addressforall.org/v1/vw_core/origin/donor_shortname.eq.SP-ITU
 
 * View Core, **Origin** item, exemplos:
-     - http://api-test.addressforall.org/v1/vw_core/origin/sha256:c35e3b28
-     - http://api-test.addressforall.org/v1/vw_core/origin/5524
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/sha256:c35e3b28)) http://api-test.addressforall.org/v1/vw_core/origin/sha256:c35e3b28
+     - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/origin/5524)) http://api-test.addressforall.org/v1/vw_core/origin/5524
 
 API geral de consulta aa base ou seu catalogo:
 
