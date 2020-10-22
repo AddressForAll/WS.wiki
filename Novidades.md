@@ -83,6 +83,10 @@ API geral de consulta aa base ou seu catalogo:
 * `http://api-test.addressforall.org/_sql/{query}` Roda query SQL de tabela valida (conforme catalogo geral). Por exemplo http://api-test.addressforall.org/_sql/donor?select=id,legalname,url&limit=10
 * `http://api-test.addressforall.org/_sql.csv/{query}` mesmo que `/_sql/{query}` porem retornando formato CSV.
 
+Exemplo de query:
+* html http://api-test.addressforall.org/v1.html/eclusa/checkuserdir/peter?select=username,pack_path
+* json http://api-test.addressforall.org/v1.json/eclusa/checkuserdir/peter?select=username,pack_path
+
 ## API estavel
 
 Por hora apenas amostra em  http://api.addressforall.org/_sql/
