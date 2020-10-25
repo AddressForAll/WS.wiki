@@ -1,3 +1,1 @@
-sudo nano /etc/php/7.4/fpm/php.ini
-
-display_errors = On 
+`sudo nano /etc/php/7.4/fpm/php.ini` com `display_errors = On` e depois `sudo service nginx restart`. 
