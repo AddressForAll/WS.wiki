@@ -49,6 +49,7 @@ APIs ja em uso, sintaxe `/v1{formatoSaida}/{modulo}/{funcao}/{parametros}`:
      - ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/76/3549904))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/76/3549904
 
 * View Core, **Jurisdiction** listagem (completa ou com filtro), exemplos:
+     - full paginada ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction?limit=100&offset=34))    http://api-test.addressforall.org/v1/vw_core/jurisdiction?limit=100&offset=34
      - free ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/isolabel_ext.lk.BR-SP-Ad))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/isolabel_ext.lk.BR-SP-Ad
      - second level ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/parent_abbrev.lk.BR))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.lk.BR
      - free ([htm](http://api-test.addressforall.org/v1.htm/vw_core/jurisdiction/parent_abbrev.eq.INT))  http://api-test.addressforall.org/v1/vw_core/jurisdiction/parent_abbrev.eq.INT
