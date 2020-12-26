@@ -1,6 +1,5 @@
-
-
-
+Lembrete: https://www.public-software-group.org/mercurial/liquid_feedback_core/file/e0b8175fda29/README
+indica como usar comenados de pg_dump para UPDATE de logica mantendo os dados.
 
 ## Firewall
 ....
