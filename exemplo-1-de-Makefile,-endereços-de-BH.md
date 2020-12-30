@@ -4,7 +4,8 @@
  -- select ingest.fdw_generate_getCSV('enderecos','br_mg_bho');
  -- creates tmp_orig.fdw_enderecos_br_mg_bho by source: /tmp/pg_io/br_mg_bho-enderecos.csv
 
-SELECT count(*) n, COUNT(distinct GEOMETRIA) n_geom, count(LETRA_IMOVEL) n_l FROM tmp_orig.fdw_enderecos_br_mg_bho; -- 735894 | 732755 | 137559
+SELECT count(*) n, COUNT(distinct GEOMETRIA) n_geom, count(LETRA_IMOVEL) n_l
+FROM tmp_orig.fdw_enderecos_br_mg_bho; -- 735894 | 732755 | 137559
 
 INSERT INTO ingest.addr_point (pack_id,streetname,housenumber,geom)
   SELECT 12, SIGLA_TIPO_LOGRADOURO ||' '|| NOME_LOGRADOURO AS street_name,
