@@ -9,9 +9,6 @@ SELECT *, n_geom-n_l AS n_used  FROM (
   FROM tmp_orig.fdw_enderecos_br_mg_bho
 ) t; -- 735894 | 732755 | 137559 | 595196
 
-SELECT array_agg(distinct SIGLA_TIPO_LOGRADOURO) FROM tmp_orig.fdw_enderecos_br_mg_bho;
---  {ACS,ALA,AVE,BEC,ELP,EST,LRG,PCA,RDP,ROD,RUA,TRE,TRI,TRV,VDP,VDT,VIA}
-
 INSERT INTO ingest.addr_point (pack_id,streetname,housenumber,geom)
   SELECT 12, SIGLA_TIPO_LOGRADOURO ||'. '|| NOME_LOGRADOURO AS street_name,
          NUMERO_IMOVEL AS house_number,
@@ -27,6 +24,8 @@ SELECT pack_id, ghs, n, round(n*1000000/area) as n_km2 FROM
 --   select distinct streetname from ingest.addr_point order by 1;
 ```
 
+## Caracterização do pacote
+
 n    | n_geom |  n_l   | n_used 
 -----|--------|--------|--------
 735894 | 732755 | 137559 | 595196
@@ -39,3 +38,38 @@ pack_id | ghs  |   n    | n_km2
 12 | 7h2z |  82044 |   114
 
 Dos 595196 pontos disponíveis (n_used = n_geom - n_l), 579018 não aprentaram conflito.
+
+## Perfil das duplicações
+
+```sql
+SELECT array_agg(distinct SIGLA_TIPO_LOGRADOURO) FROM tmp_orig.fdw_enderecos_br_mg_bho;
+--  {ACS,ALA,AVE,BEC,ELP,EST,LRG,PCA,RDP,ROD,RUA,TRE,TRI,TRV,VDP,VDT,VIA}
+
+SELECT SIGLA_TIPO_LOGRADOURO ||'. '|| NOME_LOGRADOURO AS street_name, NUMERO_IMOVEL,
+       count(*) n, count(LETRA_IMOVEL) n_l
+from tmp_orig.fdw_enderecos_br_mg_bho group by 1,2 having count(LETRA_IMOVEL)>0
+order by 3 desc, 1,2
+limit 100;
+```
+
+street_name            | numero_imovel | n  | n_l 
+----------------------------------|---------------|----|-----
+RUA. LOURIVAL AMBROSIO BALBINO   | 94            | 26 |  25
+ VDP. SEM NOME                    | 5             | 24 |   1
+ RUA. ITABIRA                     | 413           | 20 |  19
+ VDP. SEM NOME                    | 10            | 17 |   3
+ RUA. PADRE TIAGO DE ALMEIDA      | 182           | 16 |  15
+ RUA. PORANGA                     | 180           | 16 |  15
+ BEC. SANTA LUZIA                 | 40            | 15 |   9
+ RUA. CALDAS DA RAINHA            | 650           | 15 |  14
+ RUA. ESTRADA NOVA                | 200           | 15 |  14
+ RUA. PADRE TIAGO DE ALMEIDA      | 202           | 15 |  14
+ RUA. RAUL SEIXAS                 | 460           | 15 |  14
+ RUA. TRES                        | 50            | 15 |   4
+
+Tipos destacados:
+
+* **Condominial**: mesmo endereço de rua, diversos complementos diferentes. Caracterizado por `n-n_l ≈ 1` e `n_l>0`. Exemplo: "RUA ITABIRA, 413"; "RUA ITABIRA, 413-A"; "RUA ITABIRA, 413-B"; etc.
+
+* **Informal**: caracterizado por  endereço com nome de rua informal (invalido!),  repetindo em diversos bairros ou loteamentos. Como consequência `n_l=0` ou `n/n_l>50%`. Exemplos: "VDP. SEM NOME, 5"; "RUA TRES, 50".
+
