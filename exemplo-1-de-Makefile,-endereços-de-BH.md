@@ -3,6 +3,8 @@
 -- CSV file of id_origin 5175, pack_id 12, hash 1ce29a555565be5f540ab0c6f93ac55797c368293e0a6bfb479a645a5a23f542
  -- select ingest.fdw_generate_getCSV('enderecos','br_mg_bho');
  -- creates tmp_orig.fdw_enderecos_br_mg_bho by source: /tmp/pg_io/br_mg_bho-enderecos.csv
+FDW options: (filename '/tmp/pg_io/br_mg_bho-enderecos.csv', format 'csv', header 'true', delimiter ',')
+mome corretoseria /tmp/pg_io/pk12-enderecos.csv e tmp_orig.fdw_enderecos_br_pk12
 
 SELECT *, n_geom-n_l AS n_used  FROM (
   SELECT count(*) n, COUNT(distinct GEOMETRIA) n_geom, count(LETRA_IMOVEL) n_l 
@@ -73,4 +75,45 @@ Tipos destacados:
 * **Condominial**: mesmo endereço de rua, diversos complementos diferentes. Caracterizado por `n-n_l ≈ 1` e `n_l>0`. Exemplo: "RUA ITABIRA, 413"; "RUA ITABIRA, 413-A"; "RUA ITABIRA, 413-B"; etc.
 
 * **Informal**: caracterizado por  endereço com nome de rua informal (invalido!),  repetindo em diversos bairros ou loteamentos. Como consequência `n_l=0` ou `n/n_l>50%`. Exemplos: "VDP. SEM NOME, 5"; "RUA TRES, 50".
+
+--------
+
+## Resolucao das siglas
+
+```sql
+SELECT SIGLA_TIPO_LOGRADOURO, 
+   COUNT(*) n, count(distinct NOME_LOGRADOURO) ndist,
+   (array_agg(distinct NOME_LOGRADOURO))[1] 
+FROM tmp_orig.fdw_enderecos_br_mg_bho 
+group by 1 order by 1;
+```
+
+SIGLA | n | n_nomes | amostra de nome 
+------|---|---------|-------
+ACS                   |      1 |     1 | DOIS MIL QUATROCENTOS E TRINTA E UM
+ALA                   |   1977 |    53 | ABIURANA
+AVE                   |  49640 |   305 | MINISTRO GUILHERMINO DE OLIVEIRA
+BEC                   |  33489 |  1548 | CAETANO
+ELP                   |      2 |     1 | UM MIL QUATROCENTOS E TRINTA E CINCO
+EST                   |    714 |     9 | ANTIGA PARA LAGOA SANTA
+LRG                   |     25 |     5 | DA CASTANHEIRA
+PCA                   |   2808 |   391 | ABADIA
+RDP                   |     49 |    12 | J
+ROD                   |   2056 |     7 | ANEL RODOVIARIO CELSO MELLO AZEVEDO
+RUA                   | 642169 | 10345 | AGUINALDO DE OLIVEIRA MANGEROTTI
+TRE                   |     30 |     6 | ANEL RODOVIARIO X CRISTIANO MACHADO
+TRI                   |      4 |     2 | HORACIO DE MIRANDA PEREIRA
+TRV                   |   2020 |   167 | ADAO
+VDP                   |    814 |    96 | UM MIL E QUARENTA E QUATRO
+VDT                   |     14 |     7 | ENGENHEIRO ANDRADE PINTO
+VIA                   |     82 |     2 | GERALDO DIAS
+
+Segundo a VIII - Tipo de logradouro,  https://fazenda.pbh.gov.br/ISS/cmc/preenchforms.htm
+* ELP = ?
+* EST = ESTRADA
+* RDP = RUA DE PEDESTRE
+* TRI = TRINCHEIRA
+* VDP = VIA DE PEDESTRE
+* VDT = VIADUTO
+
 
