@@ -1,27 +1,53 @@
-
 ```sql
 -- CSV file of id_origin 5175, pack_id 12, hash 1ce29a555565be5f540ab0c6f93ac55797c368293e0a6bfb479a645a5a23f542
- -- select ingest.fdw_generate_getCSV('enderecos','br_mg_bho');
- -- creates tmp_orig.fdw_enderecos_br_mg_bho by source: /tmp/pg_io/br_mg_bho-enderecos.csv
-FDW options: (filename '/tmp/pg_io/br_mg_bho-enderecos.csv', format 'csv', header 'true', delimiter ',')
-mome corretoseria /tmp/pg_io/pk12-enderecos.csv e tmp_orig.fdw_enderecos_br_pk12
+  -- select ingest.fdw_generate_getCSV('enderecos','br_pk012');
+  --   tmp_orig.fdw_enderecos_br_pk012 was created!+
+  --   source: /tmp/pg_io/br_pk012-enderecos.csv 
 
 SELECT *, n_geom-n_l AS n_used  FROM (
   SELECT count(*) n, COUNT(distinct GEOMETRIA) n_geom, count(LETRA_IMOVEL) n_l 
-  FROM tmp_orig.fdw_enderecos_br_mg_bho
+  FROM tmp_orig.fdw_enderecos_br_pk012
 ) t; -- 735894 | 732755 | 137559 | 595196
 
-SELECT array_agg(distinct SIGLA_TIPO_LOGRADOURO) FROM tmp_orig.fdw_enderecos_br_mg_bho;
+SELECT array_agg(distinct SIGLA_TIPO_LOGRADOURO) FROM tmp_orig.fdw_enderecos_br_pk012;
 --  {ACS,ALA,AVE,BEC,ELP,EST,LRG,PCA,RDP,ROD,RUA,TRE,TRI,TRV,VDP,VDT,VIA}
 
-INSERT INTO ingest.addr_point (pack_id,streetname,housenumber,geom)
-  SELECT 12, 
-         SIGLA_TIPO_LOGRADOURO ||CASE WHEN SIGLA_TIPO_LOGRADOURO IN ('RUA','VIA') THEN ' ' ELSE '. ' END|| NOME_LOGRADOURO AS street_name,
-         NUMERO_IMOVEL AS house_number,
-         ST_Transform( ST_SetSRID(GEOMETRIA::geometry, 31983), 4326) as geom
-  FROM tmp_orig.fdw_enderecos_br_mg_bho
-  WHERE LETRA_IMOVEL is null OR LETRA_IMOVEL=''
-ON CONFLICT DO NOTHING; --  INSERT 0 579018
+
+WITH prep AS (
+    SELECT 12 AS pack_id, 
+         SIGLA_TIPO_LOGRADOURO ||
+            CASE WHEN SIGLA_TIPO_LOGRADOURO IN ('RUA','VIA') THEN ' ' ELSE '. ' END ||
+            NOME_LOGRADOURO AS street_name,
+         NUMERO_IMOVEL || COALESCE('-'||LETRA_IMOVEL,'') AS house_number,
+         ST_Transform( ST_SetSRID(GEOMETRIA::geometry, 31983), 4326) as geom,
+         LETRA_IMOVEL
+    FROM tmp_orig.fdw_enderecos_br_pk012
+    -- WHERE LETRA_IMOVEL is null -- 579018
+), prep_dup_geom AS (
+   select geom FROM prep GROUP BY 1 HAVING count(*)>1
+), prep_dup_addr AS (
+   select street_name||house_number as sthn FROM prep GROUP BY 1 HAVING count(*)>1
+)
+  INSERT INTO ingest.addr_point (pack_id,streetname,housenumber,geom)
+    -- main set of items:
+    SELECT pack_id,street_name, house_number, geom
+    FROM prep
+    WHERE geom NOT IN (select geom FROM prep_dup_geom) 
+          AND  street_name||house_number NOT IN (SELECT sthn FROM prep_dup_addr)
+    UNION 
+    -- sample of duplicated geoms:
+    SELECT pack_id,street_name, house_number, geom
+    FROM prep
+    WHERE LETRA_IMOVEL IS NULL AND geom IN  (select geom FROM prep GROUP BY 1 HAVING count(*)>1)
+    UNION 
+    -- sample of duplicated address:
+    SELECT pack_id,street_name || ' - zona '||st_geohash(geom,5), house_number, geom
+    FROM prep
+    WHERE geom NOT IN (select geom FROM prep_dup_geom) 
+          AND  street_name||house_number IN (SELECT sthn FROM prep_dup_addr)
+    
+  ON CONFLICT  DO NOTHING -- 715795; union up to 724697
+;
 -- test:
 SELECT pack_id, ghs, n, round(n*1000000/area) as n_km2 FROM 
   (SELECT pack_id, st_geohash(geom,4) ghs, count(*) n from ingest.addr_point group by 1,2 order by 1,2) t,
@@ -50,7 +76,7 @@ Dos 595196 pontos disponíveis (n_used = n_geom - n_l), 579018 não aprentaram c
 ```sql
 SELECT SIGLA_TIPO_LOGRADOURO ||'. '|| NOME_LOGRADOURO AS street_name, NUMERO_IMOVEL,
        count(*) n, count(LETRA_IMOVEL) n_l
-from tmp_orig.fdw_enderecos_br_mg_bho group by 1,2 having count(LETRA_IMOVEL)>0
+from tmp_orig.fdw_enderecos_br_pk012 group by 1,2 having count(LETRA_IMOVEL)>0
 order by 3 desc, 1,2
 limit 100;
 ```
@@ -72,7 +98,7 @@ RUA. LOURIVAL AMBROSIO BALBINO   | 94            | 26 |  25
 
 Tipos destacados:
 
-* **Condominial**: mesmo endereço de rua, diversos complementos diferentes. Caracterizado por `n-n_l ≈ 1` e `n_l>0`. Exemplo: "RUA ITABIRA, 413"; "RUA ITABIRA, 413-A"; "RUA ITABIRA, 413-B"; etc.
+* **Desmembrado**: mesmo endereço de rua, diversos complementos diferentes. Caracterizado por `n-n_l ≈ 1` e `n_l>0`. Exemplo: "RUA ITABIRA, 413"; "RUA ITABIRA, 413-A"; "RUA ITABIRA, 413-B"; etc.  O algorito de localização por interpolação é o mesmo que endereço-complemento utilizado em condomínios horizontais, ou seja, localiza-se apenas o portão principal do condomínio. Neste caso, todavia, com 137559/735894=19% dos endereços com letra,  **o município deve ter seu sistema de numeracao devidamente classificado e configurado para aceitar os desmembramentos**. 
 
 * **Informal**: caracterizado por  endereço com nome de rua informal (invalido!),  repetindo em diversos bairros ou loteamentos. Como consequência `n_l=0` ou `n/n_l>50%`. Exemplos: "VDP. SEM NOME, 5"; "RUA TRES, 50".
 
@@ -84,7 +110,7 @@ Tipos destacados:
 SELECT SIGLA_TIPO_LOGRADOURO, 
    COUNT(*) n, count(distinct NOME_LOGRADOURO) ndist,
    (array_agg(distinct NOME_LOGRADOURO))[1] 
-FROM tmp_orig.fdw_enderecos_br_mg_bho 
+FROM tmp_orig.fdw_enderecos_br_pk012 
 group by 1 order by 1;
 ```
 
@@ -115,5 +141,4 @@ Segundo a VIII - Tipo de logradouro,  https://fazenda.pbh.gov.br/ISS/cmc/preench
 * TRI = TRINCHEIRA
 * VDP = VIA DE PEDESTRE
 * VDT = VIADUTO
-
 
