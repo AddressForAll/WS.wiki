@@ -203,6 +203,8 @@ pack_id |                       vianame                   | housenum
 12 | VDP. SEM NOME zona_7h2y8g                            | 75
 12 | (13461 rows)|
 
+São ~13 duplicações de rua-numero, portanto pode-se supor que boa parte dessas suplicações sejam devidas à duplicação de nomes de rua informais, tipicamente em lotes ainda não formalizados, onde constam apenas nomes como "RUA UM", "RUA A", etc. A listagem abaixo indica o número *n* de _housenumbers_ duplicados:
+
 
 pack_id |                 vianame             |  n  
 --------|-------------------------------------|-----
@@ -234,3 +236,5 @@ pack_id |                 vianame             |  n
 12 | RUA PINHEIROS                            |   3
 12 | RUA VINTE E SETE                         |   3
 12 | (411 rows)|
+
+Alguns nomes de rua como "RUA SAO SEBASTIAO" ou "BEC. SAO JOSE" provavelmente foram duplicados por incompetência da Câmara Municipal.
