@@ -170,7 +170,7 @@ ORDER BY 3 desc, 1,2
 ;
 ```
 
-Na listagem abaixo cada nome de rua com "endereço duplicado porém distante" foi acrescido de um Geohash com prefixo "zona_". Repare que na maior parte são duas ou mais linhas com mesmo nome de rua e mesma numeração predial. Foram filtradas duplicações com pontos a mais de 500 metros um do outro.
+Na listagem abaixo cada nome de rua com "endereço duplicado porém distante" foi acrescido de um Geohash com prefixo "zona_". Repare que na maior parte são duas ou mais linhas com mesmo nome de rua e mesma numeração predial. Foram filtradas duplicações com pontos a mais de 500 metros um do outro, conforme subquery `prep_dup_addr` da ingestão.
 
 pack_id |                       vianame                   | housenum 
 --------|-------------------------------------------------|----------
@@ -205,7 +205,7 @@ pack_id |                       vianame                   | housenum
 12 | VDP. SEM NOME zona_7h2y8g                            | 75
 12 | (13461 rows)|
 
-São ~13 duplicações de rua-numero, portanto pode-se supor que boa parte dessas suplicações sejam devidas à duplicação de nomes de rua informais, tipicamente em lotes ainda não formalizados, onde constam apenas nomes como "RUA UM", "RUA A", etc. A listagem abaixo indica o número *n* de _housenumbers_ duplicados, conforme subquery `prep_dup_addr` da ingestão:
+São ~13 duplicações de rua-numero, portanto pode-se supor que boa parte dessas suplicações sejam devidas à duplicação de nomes de rua informais, tipicamente em lotes ainda não formalizados, onde constam apenas nomes como "RUA UM", "RUA A", etc. A listagem abaixo indica o número *n* de _housenumbers_ duplicados:
 
 
 pack_id |                 vianame             |  n  
