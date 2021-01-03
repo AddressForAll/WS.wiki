@@ -150,3 +150,87 @@ Segundo a VIII - Tipo de logradouro,  https://fazenda.pbh.gov.br/ISS/cmc/preench
 * VDP = VIA DE PEDESTRE
 * VDT = VIADUTO
 
+-----
+
+## Conferindo nomes de rua duplicados:
+```sql
+-- LISTA DE PARES DUPLICADOS:
+SELECT pack_id, vianame, housenum
+FROM  ingest.addr_point
+WHERE  vianame like '%zona_%'
+ORDER BY REGEXP_REPLACE(vianame,' zona_.+',''), housenum, vianame
+;
+-- LISTA DE NOMES DE RUA SUPOSTAMENTE DUPLICADOS:
+SELECT pack_id, REGEXP_REPLACE(vianame,' zona_.+','') AS vianame, COUNT(*) n
+FROM  ingest.addr_point
+WHERE  vianame like '%zona_%'
+GROUP BY 1,2
+HAVING COUNT(*)>2
+ORDER BY 3 desc, 1,2
+;
+```
+
+pack_id |                       vianame                   | housenum 
+--------|-------------------------------------------------|----------
+12 | AVE. A zona_7h2wn5                                   | 130
+12 | AVE. A zona_7h2z30                                   | 130
+12 | AVE. A zona_7h2wn5                                   | 146
+12 | AVE. A zona_7h2z30                                   | 146
+12 | AVE. GUARATAN zona_7h2wx4                            | 30
+12 | AVE. GUARATAN zona_7h2wx5                            | 30
+12 | AVE. GUARATAN zona_7h2wxh                            | 30
+12 | AVE. SENADOR LEVINDO COELHO zona_7h2wmc              | 35
+12 | AVE. TERESA CRISTINA zona_7h2wqk                     | 21
+12 | AVE. TERESA CRISTINA zona_7h2wxm                     | 21
+12 | AVE. TERESA CRISTINA zona_7h2wqx                     | 256
+12 | AVE. TERESA CRISTINA zona_7h2wxt                     | 256
+12 | AVE. VEREADOR CICERO ILDEFONSO zona_7h2wws           | 937
+12 | AVE. VEREADOR CICERO ILDEFONSO zona_7h2y8r           | 937
+12 | AVE. WALDYR SOEIRO EMRICH zona_7h2wq9                | 135
+12 | AVE. WALDYR SOEIRO EMRICH zona_7h2wqd                | 135
+12 | AVE. WALDYR SOEIRO EMRICH zona_7h2wqu                | 135
+12 | BEC. A zona_7h2wm9                                   | 10
+12 | BEC. A zona_7h2wnh                                   | 10
+12 | BEC. A zona_7h2wnp                                   | 10
+12 | BEC. A zona_7h2ww8                                   | 10
+12 | BEC. A zona_7h2wx8                                   | 10
+12 | BEC. A zona_7h2xnz                                   | 10
+12|...|...
+12 | VDP. SEM NOME zona_7h2y8g                            | 60
+12 | VDP. SEM NOME zona_7h2wrx                            | 7
+12 | VDP. SEM NOME zona_7h2wx9                            | 7
+12 | VDP. SEM NOME zona_7h2xre                            | 75
+12 | VDP. SEM NOME zona_7h2y8g                            | 75
+12 | (13461 rows)|
+
+
+pack_id |                 vianame             |  n  
+--------|-------------------------------------|-----
+12 | RUA DOIS                                 | 631
+12 | RUA TRES                                 | 469
+12 | RUA UM                                   | 438
+12 | RUA QUATRO                               | 411
+12 | RUA SAO SEBASTIAO                        | 236
+12 | BEC. SAO JOSE                            | 192
+12 | BEC. DA PAZ                              | 164
+12 | RUA JOANA D'ARC                          | 157
+12 | RUA C                                    | 151
+12 | BEC. SEM NOME                            | 150
+12 | BEC. B                                   | 144
+12 | BEC. DAS FLORES                          | 143
+12 | RUA FLOR DO CAMPO                        | 143
+12 | RUA A                                    | 136
+12 | RUA D                                    | 129
+12 | RUA OITO                                 | 129
+12 | ROD. ANEL RODOVIARIO CELSO MELLO AZEVEDO | 125
+12 | RUA SETE                                 | 122
+12 | RUA DA PAZ                               | 121
+12 | RUA CINCO                                | 114
+12 | RUA SAO VICENTE                          | 114
+12 | BEC. SAO JORGE                           | 109
+12 | RUA B                                    | 109
+...|...|...
+12 | RUA JEQUITIBA                            |   3
+12 | RUA PINHEIROS                            |   3
+12 | RUA VINTE E SETE                         |   3
+12 | (411 rows)|
