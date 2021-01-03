@@ -74,7 +74,7 @@ pack_id | ghs  |   n    | n_km2
 12 | 7h2w | 322312 |   450
 12 | 7h2x | 127453 |   178
 12 | 7h2y | 169285 |   236
-12 | 7h2z | 104714 |   146
+12 | 7h2z | 104714 |   146m
 
 Das 732755 geometrias não-duplicadas,  723764 foram efetivamente usadas como ponto de endereço completo.
 
@@ -170,6 +170,8 @@ ORDER BY 3 desc, 1,2
 ;
 ```
 
+Na listagem abaixo cada nome de rua com "endereço duplicado porém distante" foi acrescido de um Geohash com prefixo "zona_". Repare que na maior parte são duas ou mais linhas com mesmo nome de rua e mesma numeração predial. Foram filtradas duplicações com pontos a mais de 500 metros um do outro.
+
 pack_id |                       vianame                   | housenum 
 --------|-------------------------------------------------|----------
 12 | AVE. A zona_7h2wn5                                   | 130
@@ -203,7 +205,7 @@ pack_id |                       vianame                   | housenum
 12 | VDP. SEM NOME zona_7h2y8g                            | 75
 12 | (13461 rows)|
 
-São ~13 duplicações de rua-numero, portanto pode-se supor que boa parte dessas suplicações sejam devidas à duplicação de nomes de rua informais, tipicamente em lotes ainda não formalizados, onde constam apenas nomes como "RUA UM", "RUA A", etc. A listagem abaixo indica o número *n* de _housenumbers_ duplicados:
+São ~13 duplicações de rua-numero, portanto pode-se supor que boa parte dessas suplicações sejam devidas à duplicação de nomes de rua informais, tipicamente em lotes ainda não formalizados, onde constam apenas nomes como "RUA UM", "RUA A", etc. A listagem abaixo indica o número *n* de _housenumbers_ duplicados, conforme subquery `prep_dup_addr` da ingestão:
 
 
 pack_id |                 vianame             |  n  
@@ -237,4 +239,4 @@ pack_id |                 vianame             |  n
 12 | RUA VINTE E SETE                         |   3
 12 | (411 rows)|
 
-Alguns nomes de rua como "RUA SAO SEBASTIAO" ou "BEC. SAO JOSE" provavelmente foram duplicados por incompetência da Câmara Municipal.
+Alguns nomes de rua como "RUA SAO SEBASTIAO" ou "BEC. SAO JOSE" provavelmente foram duplicados por incompetência da Câmara Municipal; outros por falha ao associar mais de um ponto a um mesmo lote (portanto mesmo endereço oficial). 
