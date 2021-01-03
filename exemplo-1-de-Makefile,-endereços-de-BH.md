@@ -23,36 +23,37 @@ WITH prep AS (
          LETRA_IMOVEL
     FROM tmp_orig.fdw_enderecos_br_pk012
     -- WHERE LETRA_IMOVEL is null -- 579018
-), prep_dup_geom AS (
+), prep_dup_geom AS (  -- Geometrias duplicadas:
    select geom FROM prep GROUP BY 1 HAVING count(*)>1
 ), prep_dup_addr AS (
-   -- duplicados por nome de rua repetido (vizinhos repetidos serão eleminados pelo DO NOTHING) 
-   SELECT sthn 
+   -- Endereços rua_e_numero não-vizinhos duplicados:
+   SELECT * FROM (SELECT sthn, round(sqrt(st_area(ST_Envelope(u),true))) as avg_dist, n
    FROM (
-     SELECT street_name||house_number as sthn, array_agg(st_geohash(geom,7)) as ghs_list
+     SELECT street_name||house_number as sthn, 
+            st_union(geom) as u, count(*) n
      FROM prep GROUP BY 1 HAVING count(*)>1
-   ) t
-   where count_substring_distinct(ghs_list,5)>1 -- criar funcao
+   ) t1 ) t2
+   WHERE (n>2 AND avg_dist>500) OR (n=2 AND avg_dist>3000)
 )
   INSERT INTO ingest.addr_point (pack_id,vianame,housenum,geom)
-    -- main set of items:
+    -- Main set of items:
     SELECT pack_id,street_name, house_number, geom
     FROM prep
     WHERE geom NOT IN (select geom FROM prep_dup_geom) 
           AND  street_name||house_number NOT IN (SELECT sthn FROM prep_dup_addr)
     UNION 
-    -- sample of duplicated geoms:
+    -- Sample of duplicated geoms:
     SELECT pack_id,street_name, house_number, geom
     FROM prep
     WHERE LETRA_IMOVEL IS NULL AND geom IN  (select geom FROM prep GROUP BY 1 HAVING count(*)>1)
           AND  street_name||house_number NOT IN (SELECT sthn FROM prep_dup_addr)
-    UNION 
-    -- sample of duplicated address:
-    SELECT pack_id,street_name || ' - zona '||st_geohash(geom,7), house_number, geom
+    UNION
+    -- Duplicated address:
+    SELECT pack_id,street_name || ' zona_'||st_geohash(geom,6), house_number, geom
     FROM prep
     WHERE  street_name||house_number IN (SELECT sthn FROM prep_dup_addr)
     
-  ON CONFLICT  DO NOTHING -- 715795; union up to 724697
+  ON CONFLICT  DO NOTHING -- 715795; union up to 724697 but 723764 deleting dups.
 ;
 -- test:
 SELECT pack_id, ghs, n, round(n*1000000/area) as n_km2 FROM 
@@ -64,18 +65,18 @@ SELECT pack_id, ghs, n, round(n*1000000/area) as n_km2 FROM
 
 ## Caracterização do pacote
 
-n    | n_geom |  n_l   | n_used 
+n    | n_geom |  n_l   | n_perfect
 -----|--------|--------|--------
 735894 | 732755 | 137559 | 595196
 
 pack_id | ghs  |   n    | n_km2 
 --------|------|--------|-------
-12 | 7h2w | 257478 |   360
-12 | 7h2x | 103074 |   144
-12 | 7h2y | 136422 |   190
-12 | 7h2z |  82044 |   114
+12 | 7h2w | 322312 |   450
+12 | 7h2x | 127453 |   178
+12 | 7h2y | 169285 |   236
+12 | 7h2z | 104714 |   146
 
-Dos 595196 pontos disponíveis (n_used = n_geom - n_l), 579018 não aprentaram conflito.
+Das 732755 geometrias não-duplicadas,  723764 foram efetivamente usadas como ponto de endereço completo.
 
 ## Perfil das duplicações
 
@@ -104,9 +105,10 @@ RUA. LOURIVAL AMBROSIO BALBINO   | 94            | 26 |  25
 
 Tipos destacados:
 
-* **Desmembrado**: mesmo endereço de rua, diversos complementos diferentes. Caracterizado por `n-n_l ≈ 1` e `n_l>0`. Exemplo: "RUA ITABIRA, 413"; "RUA ITABIRA, 413-A"; "RUA ITABIRA, 413-B"; etc.  O algorito de localização por interpolação é o mesmo que endereço-complemento utilizado em condomínios horizontais, ou seja, localiza-se apenas o portão principal do condomínio. Neste caso, todavia, com 137559/735894=19% dos endereços com letra,  **o município deve ter seu sistema de numeracao devidamente classificado e configurado para aceitar os desmembramentos**. 
+* **Desmembrado**: mesmo endereço de rua, diversos complementos diferentes. Caracterizado por `n-n_l ≈ 1` e `n_l>0`. Exemplo: "RUA ITABIRA, 413"; "RUA ITABIRA, 413-A"; "RUA ITABIRA, 413-B"; etc.  <br/>O algorito de localização por interpolação é o mesmo que endereço-complemento utilizado em condomínios horizontais, ou seja, localiza-se apenas o portão principal do condomínio. Neste caso, todavia, com 137559/735894=19% dos endereços com letra,  **o município deve ter seu sistema de numeracao devidamente classificado e configurado para aceitar os desmembramentos**. 
 
-* **Informal**: caracterizado por  endereço com nome de rua informal (invalido!),  repetindo em diversos bairros ou loteamentos. Como consequência `n_l=0` ou `n/n_l>50%`. Exemplos: "VDP. SEM NOME, 5"; "RUA TRES, 50".
+* **Informal**: caracterizado por  endereço com nome de rua informal (invalido!),  repetindo em diversos bairros ou loteamentos. Como consequência `n_l=0` ou `n/n_l>50%`. Exemplos: "VDP. SEM NOME, 5"; "RUA TRES, 50".<br/>Para remover as duplicações em nomesde rua foi acrescentado o sufixo " _zona_" e Geohash de 5 dígitos relativo ao ponto de endereço.
+
 
 --------
 
