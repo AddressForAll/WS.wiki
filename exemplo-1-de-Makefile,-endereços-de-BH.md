@@ -12,7 +12,7 @@ SELECT *, n_geom-n_l AS n_used  FROM (
 SELECT array_agg(distinct SIGLA_TIPO_LOGRADOURO) FROM tmp_orig.fdw_enderecos_br_pk012;
 --  {ACS,ALA,AVE,BEC,ELP,EST,LRG,PCA,RDP,ROD,RUA,TRE,TRI,TRV,VDP,VDT,VIA}
 
-
+---------- INSERE:
 WITH prep AS (
     SELECT 12 AS pack_id, 
          SIGLA_TIPO_LOGRADOURO ||
@@ -26,9 +26,15 @@ WITH prep AS (
 ), prep_dup_geom AS (
    select geom FROM prep GROUP BY 1 HAVING count(*)>1
 ), prep_dup_addr AS (
-   select street_name||house_number as sthn FROM prep GROUP BY 1 HAVING count(*)>1
+   -- duplicados por nome de rua repetido (vizinhos repetidos serão eleminados pelo DO NOTHING) 
+   SELECT sthn 
+   FROM (
+     SELECT street_name||house_number as sthn, array_agg(st_geohash(geom,7)) as ghs_list
+     FROM prep GROUP BY 1 HAVING count(*)>1
+   ) t
+   where count_substring_distinct(ghs_list,5)>1 -- criar funcao
 )
-  INSERT INTO ingest.addr_point (pack_id,streetname,housenumber,geom)
+  INSERT INTO ingest.addr_point (pack_id,vianame,housenum,geom)
     -- main set of items:
     SELECT pack_id,street_name, house_number, geom
     FROM prep
@@ -39,12 +45,12 @@ WITH prep AS (
     SELECT pack_id,street_name, house_number, geom
     FROM prep
     WHERE LETRA_IMOVEL IS NULL AND geom IN  (select geom FROM prep GROUP BY 1 HAVING count(*)>1)
+          AND  street_name||house_number NOT IN (SELECT sthn FROM prep_dup_addr)
     UNION 
     -- sample of duplicated address:
-    SELECT pack_id,street_name || ' - zona '||st_geohash(geom,5), house_number, geom
+    SELECT pack_id,street_name || ' - zona '||st_geohash(geom,7), house_number, geom
     FROM prep
-    WHERE geom NOT IN (select geom FROM prep_dup_geom) 
-          AND  street_name||house_number IN (SELECT sthn FROM prep_dup_addr)
+    WHERE  street_name||house_number IN (SELECT sthn FROM prep_dup_addr)
     
   ON CONFLICT  DO NOTHING -- 715795; union up to 724697
 ;
