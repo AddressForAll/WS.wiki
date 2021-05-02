@@ -30,14 +30,15 @@ UPDATE tmp_docs SET doc_oid = lo_import(file_name);
 -- UPDATE tmp_docs SET doc = lo_get(doc_oid);
 UPDATE tmp_docs SET md5 = md5(lo_get(doc_oid));
 SELECT lo_unlink(doc_oid)  FROM tmp_docs;
-select file_name, md5 from tmp_docs;
+
+SELECT file_name, md5 FROM tmp_docs;
 ```
 Que produzirá algo como
 ```
-             file_name              |               md5                
-------------------------------------+----------------------------------
- /tmp/lesson-basic-antennahouse.pdf | 6e0f6189c41a3456fe7ee7435498427c
- /tmp/lesson-basic-prince.pdf       | aae24ad9d43266ad68a700fc41b56d6a
- /tmp/lesson-basic-weasyprint.pdf   | 96061a5d8495383c9016c18bb2ade8cd
+               md5                |             file_name              
+----------------------------------+------------------------------------
+ 6e0f6189c41a3456fe7ee7435498427c | /tmp/lesson-basic-antennahouse.pdf
+ aae24ad9d43266ad68a700fc41b56d6a | /tmp/lesson-basic-prince.pdf
+ 96061a5d8495383c9016c18bb2ade8cd | /tmp/lesson-basic-weasyprint.pdf
 ```
 
