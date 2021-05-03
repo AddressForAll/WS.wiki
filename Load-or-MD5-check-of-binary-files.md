@@ -1,4 +1,4 @@
-O uso de SHA256 é necessário apenas no pacote de preservação, o controle de arquivos de carga pode ser feito com MD5 por ser mais leve e um padrão mais amplamente utilizado nesse tipo de aplicação, com universo pequeno (sem risco de colizão no MD5).
+O uso de SHA256 é necessário apenas no pacote de preservação, o controle de arquivos de carga pode ser feito com MD5 por ser mais leve e um padrão mais amplamente utilizado nesse tipo de aplicação, com universo pequeno (sem risco de colizão no MD5 e impossível se ).
 
 PS: como arquivos binários diversos usar imagens ou [PDFs de print-css-rocks](https://github.com/zopyx/print-css-rocks/tree/master/lessons/generated).
 
