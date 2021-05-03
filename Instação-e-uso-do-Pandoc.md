@@ -1,3 +1,7 @@
+Lembrar que além do Pandoc tem o software especializado, [markdown-it](https://github.com/markdown-it/markdown-it) que converte para HTML incluindo markdowns linkados, com port para Python, resolvendo o problema como [mkdocs](https://www.mkdocs.org/).
+
+---
+
 O [Pandoc](https://pandoc.org) é uma importante ferramenta para a gestão e registro de documentos, inclusive na [Uniproof](uniproof.com.br), pois garante que coisas estranhas sejam convertidas em coisas padronizadas:
 
 * Markdown para documentação técnica em geral;
