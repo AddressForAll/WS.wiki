@@ -3,7 +3,14 @@ Lembretes:
 * ...
 
 ## Preparo no PostGIS
+Ver https://wiki.openstreetmap.org/wiki/Brazil/Grade_Estat%C3%ADstica_Oficial
 
+Exemplo: 
+```sql
+unzip grade_id14.zip
+shp2pgsql -s 4326 grade_id14.shp | psql postgres://postgres@localhost/ingest1 -q
+rm grade_id14.*
+```
 
 ## Download
 
