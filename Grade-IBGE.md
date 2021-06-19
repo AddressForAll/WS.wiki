@@ -92,91 +92,70 @@ ORDER BY table_name;
 Que poderia ser uma view criada dianamicamente. Então cria-se a tabela final:
 
 ```sql
-DROP TABLE IF EXISTS grade_merge cascade;
-CREATE TABLE grade_merge AS 
-  WITH grade_merge AS (
-  SELECT nome_1km, masc, fem, pop, geom FROM grade_id04
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id13
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id14
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id15
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id23
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id24
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id25
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id26
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id27
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id33
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id34
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id35
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id36
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id37
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id39
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id42
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id43
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id44
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id45
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id46
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id47
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id50
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id51
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id52
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id53
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id54
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id55
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id56
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id57
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id58
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id60
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id61
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id62
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id63
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id64
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id65
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id66
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id67
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id68
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id69
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id70
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id71
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id72
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id73
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id74
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id75
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id76
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id77
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id80
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id81
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id82
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id83
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id84
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id85
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id92
-  UNION ALL SELECT nome_1km, masc, fem, pop, geom FROM grade_id93
-  ),
-  coredata AS (
-   SELECT pop, -- nome_1km,
+DROP TABLE IF EXISTS grade_ibge_hierarq cascade;
+CREATE TABLE grade_ibge_hierarq (
+  geocode16h text NOT NULL PRIMARY KEY,
+  pop int NOT NULL,
+  pop_fem_perc smallint NOT NULL CHECK(pop_fem_perc>=0 AND pop_fem_perc<=100),
+  is_urban boolean NOT NULL,
+  gx int,
+  gy int,
+  UNIQUE(gx,gy)
+);
+
+CREATE or replace FUNCTION grade_ibge_load(p_tabgrade text) RETURNS text AS $f$
+DECLARE
+  q0 text;
+  r0 int;
+BEGIN
+  q0 := $$
+   coredata AS (
+    SELECT pop, -- nome_1km,
          round(CASE WHEN pop>0 THEN 100.0*pop_fem::real/pop::real ELSE 0.0 END)::smallint AS pop_fem_perc,
          -- (pop_masc+pop_fem)=pop AS is_popsum,
          is_urban, 
          round(ST_x(geom))::int gx,
          round(st_y(geom))::int gy
-   FROM (
-   SELECT nome_1km ,
+    FROM (
+     SELECT nome_1km ,
          COUNT(*)>1 AS is_urban,
          SUM(masc) AS pop_masc,
          SUM(fem)  AS pop_fem,
          SUM(pop)  AS pop,
          ST_Transform(  ST_Centroid( ST_Collect(geom) ),  952019  ) AS geom
-   FROM grade_merge
-   GROUP BY nome_1km
-   ORDER BY 1
-   ) t
- )
- SELECT *, sizednat.vbit_to_baseh( interlace_24bits_pair(gx,gy), 16 ) as code
- FROM coredata
-;
+     FROM tg
+     GROUP BY nome_1km
+     ORDER BY 1
+    ) t
+   ), ins AS (
+   INSERT INTO grade_ibge_hierarq(geocode16h, pop, pop_fem_perc, is_urban, gx, gy)
+     SELECT sizednat.vbit_to_baseh( interlace_24bits_pair(gx,gy), 16 ),
+            pop, pop_fem_perc, is_urban, gx, gy
+     FROM coredata
+   RETURNING 1
+   )
+   SELECT COUNT(*) FROM ins
+ $$; 
+ EXECUTE format(
+    'WITH tg AS (SELECT nome_1km, masc, fem, pop, geom FROM %s), %s'
+    ,  p_tabgrade, q0
+ ) INTO r0;
+ RETURN p_tabgrade||': '|| r0::text || ' itens inseridos';
+END;
+$f$ LANGUAGE PLpgSQL;
+COMMENT ON FUNCTION grade_ibge_load
+ IS 'Insere um quadrante da grade IBGE.';
+-----
 -- CHECK BY NAME:
 --SELECT COUNT(*) FROM grade_merge
 --WHERE NOT( substr(nome_1km,5,4)=substr(gx::text,1,4) AND substr(nome_1km,10,4)=substr(gy::text,1,4) );
+
+-- complete ingestion process:
+SELECT  grade_ibge_load(table_name)
+FROM information_schema.tables
+WHERE table_schema = 'public'   and table_name like 'grade_id%'
+ORDER BY table_name 
+;
 ```
 
 ----
