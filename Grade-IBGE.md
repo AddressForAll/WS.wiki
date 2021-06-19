@@ -157,7 +157,24 @@ WHERE table_schema = 'public'   and table_name like 'grade_id%'
 ORDER BY table_name 
 ;
 ```
-
+Resultado:
+```
+grade_ibge_load           
+------------------------------------
+ grade_id04: 43519 itens inseridos
+ grade_id13: 25822 itens inseridos
+ grade_id14: 232020 itens inseridos
+ grade_id15: 87378 itens inseridos
+...
+ grade_id81: 69152 itens inseridos
+ grade_id82: 215737 itens inseridos
+ grade_id83: 117829 itens inseridos
+ grade_id84: 154300 itens inseridos
+ grade_id85: 53801 itens inseridos
+ grade_id92: 5091 itens inseridos
+ grade_id93: 1901 itens inseridos
+(56 rows)
+```
 ----
 
 ## Download
