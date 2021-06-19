@@ -33,6 +33,38 @@ CREATE TABLE grade_merge AS
   ORDER BY 1
 ;
 ```
+
+## Exemplo
+
+Restringindo as coordenadas a 24 bits (cabem com folga as coordenadas da grade de 1km) e representando em *base 16h* (natural codes)
+chegamos à seguinte sumarização da distribuição:
+
+```sql
+SELECT substr(code,1,3) as prefix, 
+       count(*) n, sum(pop) as pop 
+FROM (
+  SELECT *, sizednat.vbit_to_baseh( interlace_24bits_pair(gx,gy), 16 ) as code 
+  FROM grade_merge
+) t 
+GROUP BY 1 ORDER BY 1;
+```
+
+geocode_prefix |   n_cells   |   pop_tot 
+-------|-------|---------
+356    |  7840 |  123216
+359    |  3850 |     528
+ 35a    |   126 |       0
+ 35b    | 42840 |  762055
+ 35c    | 62164 |  487803
+ 35d    | 27790 |  480403
+ 35e    | 68644 | 1735155
+ 35f    | 58076 | 2101805
+ 371    |  2545 |    2289
+ 374    | 14718 | 4345519
+ 375    | 12768 |  268468
+
+A distribuição é razoável para se publicar arquivos CSV e se visualizar densidades no mapa do brasil.
+
 ## Download
 
 ```sh
