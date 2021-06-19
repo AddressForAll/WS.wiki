@@ -135,3 +135,13 @@ get grade_id85.zip
 get grade_id92.zip 
 get grade_id93.zip 
 ```
+
+Depois de confirmada a quantidade de arquivos baixados (56) e os tamanhos (de 118K  `grade_id93.zip` a 27M  `grade_id67.zip`) pode-se efetuar  
+
+```sh
+cd /; ls /tmp/sandbox/ibge_grade/*.zip > /tmp/sandbox/ibge_grade/grades.txt; cd /tmp/sandbox/ibge_grade
+while read in; do  unzip "$in"; done < grades.txt
+cd /; ls /tmp/sandbox/ibge_grade/*.shp > /tmp/sandbox/ibge_grade/grades_shp.txt; cd /tmp/sandbox/ibge_grade
+while read in; do  shp2pgsql -s 4326 "$in" | psql postgres://postgres@localhost/ingest1 -q ; done < grades_shp.txt
+```
+O processo pode ser moroso. Depois, se confirmados os ~56 shapefiles e a sua ingestão o PostgreSQL como tabelas `\dt grade_id` pode-se remover com segurança todos os arquibos gerados, `rm grade_id14.*`.
