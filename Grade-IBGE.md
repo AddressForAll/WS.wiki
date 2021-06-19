@@ -11,7 +11,28 @@ unzip grade_id14.zip
 shp2pgsql -s 4326 grade_id14.shp | psql postgres://postgres@localhost/ingest1 -q
 rm grade_id14.*
 ```
-
+Grade IBGE expressa como centroides de coordenadas de 1km, ao invés de polígonos: a partir disso podemos verificar pontos que caem ou não nas áreas onde o IBGE identificou presença de habitantes.
+ 
+```sql 
+CREATE TABLE grade_merge AS 
+  WITH grade_merge AS (
+	SELECT nome_1km, geom FROM grade_id25
+	UNION ALL
+	SELECT nome_1km, geom FROM grade_id80
+	UNION ALL
+	SELECT nome_1km, geom FROM grade_id92
+  )
+  SELECT nome_1km ,
+         COUNT(*) AS n_subcells,
+         SUM(masc) AS pop_masc,
+         SUM(fem)  AS pop_fem,
+         SUM(pop)  AS pop,
+         ST_Transform(  ST_Centroid( ST_Collect(geom) ),  952019  ) AS geom, 
+  FROM grade_merge
+  GROUP BY nome_1km
+  ORDER BY 1
+;
+```
 ## Download
 
 ```sh
