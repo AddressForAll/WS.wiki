@@ -1,3 +1,7 @@
+DELETAR, MUDOU-se para https://github.com/AddressForAll/grid-tests
+
+----
+
 Lembretes:
 * docs: http://addressforall.org/_foundations/NovaGradeIBGE-poster-v2.pdf
 * ...
