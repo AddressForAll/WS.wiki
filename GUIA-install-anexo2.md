@@ -124,7 +124,8 @@ Bug !!
 Mesmo assim nada, ainda fica con Off no Master
 
 ## PostgreSQL
-Banco de dados
+Banco de dados. Ver também [[PostgreSQL, install, upgrade e restart]].
+
 ### Antes de configurar
 Os arquivos de configuração do PostgreSQL possuem como proprietário o usuário postgres, sendo assim, qualquer arquivo de configuração dele devem ser feitos por esse usuário e não pelo root.
 
