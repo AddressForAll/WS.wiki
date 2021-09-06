@@ -1,6 +1,10 @@
 Lembrete: https://www.public-software-group.org/mercurial/liquid_feedback_core/file/e0b8175fda29/README
 indica como usar comenados de pg_dump para UPDATE de logica mantendo os dados.
 
+## Install PostGIS
+Lembrar que não basta apt postgis, precisa indicar a versão do pacote: `sudo apt install postgis postgresql-13-postgis-3`
+
+
 ## Firewall
 ....
 ## SSH
