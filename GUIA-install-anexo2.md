@@ -10,6 +10,7 @@ Lembrar que não basta apt postgis, precisa indicar a versão do pacote: `sudo a
 ## SSH
 [Secure Shell](https://en.wikipedia.org/wiki/Secure_Shell) para conectar ao servidor através de terminal Unix. Requer os dois lados com aplicações devidamente configuradas: “server SSH” e “client SSH”. Para client em ambiente Windows, ver também Moba.
 A conexão segura pode ser realizada através de login (user e senha) ou, mais seguro e menos burocrático, através do registro de chaves.
+
 ### Configuração de Timeout de conexões inativas
 
 Editar o arquivo /etc/ssh/sshd_config e configurar os parâmetros abaixo
@@ -116,7 +117,14 @@ sudo tail -f /var/log/fail2ban.log
 sudo journalctl -b -u fail2ban
 ```
 
+## PHP CONFIG
+Bug !!
+`sudo nano /etc/php/7.4/fpm/php.ini` com `display_errors = On` e depois `sudo service nginx restart`. 
+
+Mesmo assim nada, ainda fica con Off no Master
+
 ## PostgreSQL
+Banco de dados
 ### Antes de configurar
 Os arquivos de configuração do PostgreSQL possuem como proprietário o usuário postgres, sendo assim, qualquer arquivo de configuração dele devem ser feitos por esse usuário e não pelo root.
 
@@ -135,82 +143,68 @@ Configurar o PostgreSQL para rodar localmente
 
 Abrir o arquivo /etc/postgresql/12/main/postgresql.conf e alterar o parâmetro listen_address. 
 
-listen_addresses = '*' 
-
-para
-
-listen_addresses = '127.0.0.1'
+`listen_addresses = '*'`   para  `listen_addresses = '127.0.0.1'`
 
 ### Autenticação PostgreSQL direta Baseada no Host (PasswordLess)
 
-1 - Modificar o pg_hba (host based authentication):
-
-abrir o arquivo /etc/postgresql/10/main/pg_hba.conf
+1. Modificar o pg_hba (host based authentication): abrir o arquivo `/etc/postgresql/10/main/pg_hba.conf`
 
 1.1 Modificar a linha:
 
+```
 # Database administrative login by Unix domain socket
 local   all             postgres                                peer
-
+```
 para
 
-# Database administrative login by Unix domain socket
+```
 local   all             postgres                                peer   map=superuser
-
+```
 
 1.2 Modificar a linha
 
+```
 # IPv4 local connections:
 host    all             all             127.0.0.1/32            md5
-
+```
 para
 
-# IPv4 local connections:
+```
 host    all             all             127.0.0.1/32            trust
+```
 
+2. Modificando `/etc/postgresql/10/main/pg_ident.conf`   abaixo da linha:
 
-2 - Modificando /etc/postgresql/10/main/pg_ident.conf
-
-abaixo da linha:
-
+```
 # MAPNAME       SYSTEM-USERNAME         PG-USERNAME
-
+```
 
 foi adicionada configuração para o usuário
 
-# MAPNAME       SYSTEM-USERNAME         PG-USERNAME
+```
 superuser       <USUARIO>               postgres
 superuser       root                    postgres
 superuser       postgres                postgres
-
+```
 
 3 - Exportar o usuário postgres na variável de ambiente
 
-Adicionar a linha abaixo ao final do arquivo .bashrc
+Adicionar abaixo ao final do arquivo `.bashrc`  uma linha com `export PGUSER=postgres`, e carregar usando source `.bashrc` ou exportar na linha de comando.
 
-export PGUSER=postgres
-
-
-e carregar usando source .bashrc ou exportar na linha de comando
-
-4 - Reiniciar o serviço do PostgreSQL
-
-service postgresql restart
+4 - Reiniciar o serviço do PostgreSQL com `service postgresql restart`
 
 ### Criação de usuário e permissões
+
 Os comandos a seguir devem ser executados no psql.
 
-# comando para criar um super usuário
+```sql
+-- comando para criar um super usuário
 CREATE ROLE user1 SUPERUSER CREATEDB NOCREATEROLE INHERIT LOGIN ENCRYPTED PASSWORD 'senhadousuario’;
-
-
-# permissão para que o usuário user1 se conecte ao banco1
+-- permissão para que o usuário user1 se conecte ao banco1
 GRANT CONNECT ON DATABASE banco1 TO user1;
-
-# concede todas as permissões de acesso do banco1 ao usuário user1
+-- concede todas as permissões de acesso do banco1 ao usuário user1
 GRANT ALL ON DATABASE banco1 TO user1;
-
-# alterar o proprietário de um banco
+-- alterar o proprietário de um banco
 ALTER DATABASE banco1 OWNER TO user1;
-
+```
 
