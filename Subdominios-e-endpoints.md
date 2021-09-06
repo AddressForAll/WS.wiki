@@ -1,1 +1,0 @@
-Mudou-se para [README](https://github.com/AddressForAll/WS/blob/master/README.md) + [/docs](https://github.com/AddressForAll/WS/tree/master/docs).
