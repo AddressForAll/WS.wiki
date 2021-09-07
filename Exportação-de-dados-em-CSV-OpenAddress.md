@@ -4,14 +4,16 @@ Foi realizado `alter table ingest.layer_file add column country_id integer` para
 ;
 
 
-ingest.vwfast_layer_file 
 
 ----
 
 ## Lembretes
 
-```sql
+Padronização de nomes de VIEW: todas iniciam por `vw`, sintaxe `vw{number}{label}`  são padronizadas para múltiplos usos, `vwfast` para consulta rápida de perfil dos dos no terminal, e demais `vw_*` são especializadas ou em análise.
 
+As views abaixo deveriam estar definidas em [ingest-step1-ini.sql](https://github.com/AddressForAll/WS/blob/master/src/ingest-step1-ini.sql), exceto por `ingest.vwfast_layer_file`.
+
+```sql
 CREATE VIEW ingest.vw01info_feature_type AS 
  SELECT f.ftid,
     f.ftname,    f.geomtype,
@@ -47,3 +49,10 @@ CREATE VIEW ingest.vwfast_layer_file AS
    FROM ingest.vw03full_layer_file
   ORDER BY vw03full_layer_file.pck_id, vw03full_layer_file.file_id;
 ```
+
+### Fatorando PubLib
+
+* File functions: 
+* Math compĺements https://www.postgresql.org/docs/current/functions-math.html
+* GeoJSON functions: depende de file 
+ 
