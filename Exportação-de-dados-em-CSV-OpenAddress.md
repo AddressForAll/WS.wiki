@@ -32,10 +32,10 @@ CREATE VIEW ingest.out01asis_CO_geoaddress AS
   WHERE lf.country_id=170 AND substr(lf.ftname,1,10)='geoaddress' 
         AND lf.pck_id::int IN (1,2) AND  GeometryType(ft.geom)='POINT'
 ;
-COPY (select * from ingest.out01asis_CO_geoaddress where city='Bogota') to '/tmp/CO-DC-Bogota2021.csv' CSV HEADER;
--- 1793783
-COPY (select * from ingest.out01asis_CO_geoaddress where city='Medellin') to '/tmp/CO-DC-Medellin2021.csv' CSV HEADER;
--- 474520
+COPY (select * from ingest.out01asis_CO_geoaddress where city='Bogota')
+  TO '/tmp/CO-DC-Bogota2021.csv' CSV HEADER; -- 1793783
+COPY (select * from ingest.out01asis_CO_geoaddress where city='Medellin')
+  TO '/tmp/CO-DC-Medellin2021.csv' CSV HEADER; -- 474520
 ```
 
 ## Lembretes
