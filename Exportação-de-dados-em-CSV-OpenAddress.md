@@ -1,11 +1,42 @@
 Conforme [*issue* 20](https://github.com/AddressForAll/WS/issues/20), essa é uma demanda de interoperabilidade.
 
-Foi realizado `alter table ingest.layer_file add column country_id integer` para controlar o ID ISO de país já na ingestão, e posteriormente incluir no pack_id por conversão decimal. Por exemplo se o pack_ID do Brasil é 35, e o ID do Brasil é 76, então o novo pack_id será `(lpad(country_id::text,3,'0')||lpad(pack_id::text,6,'0'))::int` 
+Foi realizado `alter table ingest.layer_file add column country_id integer` para controlar o ID ISO de país já na ingestão, e posteriormente incluir no pack_id por conversão decimal. Por exemplo se o pack_ID do Brasil é 35, e o ID do Brasil é 76, então o novo pack_id será `(lpad(country_id::text,3,'0')||lpad(pack_id::text,6,'0'))::int`...
+
+Feitos `UPDATE ingest.layer_file  SET country_id=170  WHERE pck_id IN (1.001, 2.001, 3.001);` e `UPDATE ingest.layer_file  SET country_id=76  WHERE country_id IS NULL;`.  
+
+Mais gambiarras:
+```sql
+CREATE TABLE ingest.pack_jurisdiction (
+  country_id int not null,
+  pack_id int not null,
+  REGION text,
+  CITY text not null,
+  DISTRICT text,
+  Country text not null,
+  UNIQUE (country_id, pack_id)
+);
+INSERT INTO ingest.pack_jurisdiction VALUES 
+  (170,1,'DC','Bogota','','CO'),
+  (170,2,'ANT','Medellin','','CO')
 ;
 
-
-
-----
+DROP VIEW ingest.out01asis_CO_geoaddress;
+CREATE VIEW ingest.out01asis_CO_geoaddress AS
+  SELECT round(ST_Y(ft.geom),9) as lon,  round(ST_X(ft.geom),9) as lat, ft.properties->>'house_number' AS number,
+         CASE WHEN ft.properties?'via' THEN ft.properties->>'via' ELSE ft.properties->>'pdonvial' END AS street,
+         j.CITY,j.DISTRICT,j.REGION,NULL AS POSTCODE, ft.feature_id AS ID, null as HASH
+  FROM
+    ingest.feature_asis ft
+    INNER JOIN ingest.vw03full_layer_file lf ON lf.file_id = ft.file_id
+    INNER JOIN ingest.pack_jurisdiction j ON j.country_id=lf.country_id AND lf.pck_id::int=j.pack_id
+  WHERE lf.country_id=170 AND substr(lf.ftname,1,10)='geoaddress' 
+        AND lf.pck_id::int IN (1,2) AND  GeometryType(ft.geom)='POINT'
+;
+COPY (select * from ingest.out01asis_CO_geoaddress where city='Bogota') to '/tmp/CO-DC-Bogota2021.csv' CSV HEADER;
+-- 1793783
+COPY (select * from ingest.out01asis_CO_geoaddress where city='Medellin') to '/tmp/CO-DC-Medellin2021.csv' CSV HEADER;
+-- 474520
+```
 
 ## Lembretes
 
@@ -30,12 +61,9 @@ CREATE VIEW ingest.vw01info_feature_type AS
    FROM ingest.feature_type f
    WHERE f.geomtype <> 'class';
 
+DROP  VIEW ingest.vw03full_layer_file;
 CREATE VIEW ingest.vw03full_layer_file AS
- SELECT lf.file_id,         lf.pck_id,
-    lf.pck_fileref_sha256,
-    lf.ftid,                lf.file_type,
-    lf.proc_step,           lf.hash_md5,
-    lf.file_meta,           lf.feature_asis_summary,
+ SELECT lf.*,
     ft.ftname,              ft.geomtype,
     ft.need_join,           ft.description,
     ft.info AS ft_info
@@ -43,16 +71,10 @@ CREATE VIEW ingest.vw03full_layer_file AS
      JOIN ingest.vw01info_feature_type ft ON lf.ftid = ft.ftid;
 
 CREATE VIEW ingest.vwfast_layer_file AS
- SELECT pck_id,    file_id,
+ SELECT country_id, pck_id,    file_id,
     ftname,        file_type,
     file_meta ->> 'file' AS file
    FROM ingest.vw03full_layer_file
   ORDER BY vw03full_layer_file.pck_id, vw03full_layer_file.file_id;
 ```
 
-### Fatorando PubLib
-
-* File functions: 
-* Math compĺements https://www.postgresql.org/docs/current/functions-math.html
-* GeoJSON functions: depende de file 
- 
