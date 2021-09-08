@@ -22,8 +22,11 @@ INSERT INTO ingest.pack_jurisdiction VALUES
 
 DROP VIEW ingest.out01asis_CO_geoaddress;
 CREATE VIEW ingest.out01asis_CO_geoaddress AS
-  SELECT round(ST_Y(ft.geom),9) as lon,  round(ST_X(ft.geom),9) as lat, ft.properties->>'house_number' AS number,
-         CASE WHEN ft.properties?'via' THEN ft.properties->>'via' ELSE ft.properties->>'pdonvial' END AS street,
+  SELECT round(ST_Y(ft.geom),9) as lon,  round(ST_X(ft.geom),9) as lat,
+         ft.properties->>'house_number' AS number,
+         CASE 
+           WHEN ft.properties?'via' THEN ft.properties->>'via'
+           ELSE ft.properties->>'pdonvial' END AS street,
          j.CITY,j.DISTRICT,j.REGION,NULL AS POSTCODE, ft.feature_id AS ID, null as HASH
   FROM
     ingest.feature_asis ft
