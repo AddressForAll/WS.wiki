@@ -51,9 +51,11 @@ country_id | pck_id | file_id |     ftname      | file_type |                   
 DROP VIEW ingest.out02asis_CO_geoaddress;
 CREATE VIEW ingest.out02asis_CO_geoaddress AS
   SELECT round(ST_Y(geom),9) as lon,  round(ST_X(geom),9) as lat,
-         properties->>'house_number' AS number, NULL As street,
-         null as CITY, null as DISTRICT, null as REGION, NULL AS POSTCODE,
-         feature_id AS ID, null as HASH
+         properties->>'house_number' AS number,
+         NULL AS street,
+         null as CITY, null as DISTRICT, null as REGION, null AS POSTCODE,
+         CASE WHEN file_id=8 THEN (-1)*feature_id ELSE feature_id END AS gid,
+         null as HASH
   FROM (
    SELECT ft.file_id, ft.feature_id, ft.properties, st_centroid(ft.geom) as geom, lf.ftname, lf.country_id
    FROM
@@ -63,10 +65,14 @@ CREATE VIEW ingest.out02asis_CO_geoaddress AS
  ) t;
 
 COPY (
-  select * from ingest.out01asis_CO_geoaddress
-  UNION 
-  select * from ingest.out02asis_CO_geoaddress
-) TO '/tmp/CO-DC2021.csv' CSV HEADER;
+  SELECT lon, lat, number, street, city, district, region, postcode, 
+  ROW_NUMBER () OVER () AS id, hash
+  FROM (
+    select * from ingest.out01asis_CO_geoaddress
+    UNION 
+    select * from ingest.out02asis_CO_geoaddress
+  ) t
+) TO '/tmp/CO-DC2021full.csv' CSV HEADER;
 ```
 
 ## Lembretes
