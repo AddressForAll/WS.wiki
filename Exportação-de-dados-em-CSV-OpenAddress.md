@@ -40,6 +40,34 @@ COPY (select * from ingest.out01asis_CO_geoaddress where city='Bogota')
 COPY (select * from ingest.out01asis_CO_geoaddress where city='Medellin')
   TO '/tmp/CO-DC-Medellin2021.csv' CSV HEADER; -- 474520
 ```
+## IGAC
+
+country_id | pck_id | file_id |     ftname      | file_type |                              file                               
+------------|--------|---------|-----------------|-----------|----------------------------------------------------------------
+170 |  3.001 |       7 | geoaddress_full | shp       | /tmp/sandbox/_pk3_001/shp/U_NOMENCLATURA_DOMICILIARIA.shp
+170 |  3.001 |       8 | geoaddress_full | shp       | /tmp/sandbox/_pk3_001/shp/R_NOMENCLATURA_DOMICILIARIA.shp
+
+```sql
+DROP VIEW ingest.out02asis_CO_geoaddress;
+CREATE VIEW ingest.out02asis_CO_geoaddress AS
+  SELECT round(ST_Y(geom),9) as lon,  round(ST_X(geom),9) as lat,
+         properties->>'house_number' AS number, NULL As street,
+         null as CITY, null as DISTRICT, null as REGION, NULL AS POSTCODE,
+         feature_id AS ID, null as HASH
+  FROM (
+   SELECT ft.file_id, ft.feature_id, ft.properties, st_centroid(ft.geom) as geom, lf.ftname, lf.country_id
+   FROM
+     ingest.feature_asis ft
+     INNER JOIN ingest.vw03full_layer_file lf ON lf.file_id = ft.file_id
+   WHERE lf.country_id=170 AND substr(lf.ftname,1,10)='geoaddress' AND lf.file_id IN (7,8)
+ ) t;
+
+COPY (
+  select * from ingest.out01asis_CO_geoaddress
+  UNION 
+  select * from ingest.out02asis_CO_geoaddress
+) TO '/tmp/CO-DC2021.csv' CSV HEADER;
+```
 
 ## Lembretes
 
