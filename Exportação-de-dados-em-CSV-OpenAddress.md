@@ -72,7 +72,9 @@ COPY (
     UNION 
     select * from ingest.out02asis_CO_geoaddress
   ) t
-) TO '/tmp/CO-DC2021full.csv' CSV HEADER;
+) TO '/tmp/CO2021full.openaddress.csv'
+  CSV HEADER WITH DELIMITER E'\t';
+
 ```
 
 ## Lembretes
