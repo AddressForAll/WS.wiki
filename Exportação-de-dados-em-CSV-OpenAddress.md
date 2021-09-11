@@ -50,7 +50,8 @@ country_id | pck_id | file_id |     ftname      | file_type |                   
 ```sql
 DROP VIEW ingest.out02asis_CO_geoaddress;
 CREATE VIEW ingest.out02asis_CO_geoaddress AS
-  SELECT round(ST_Y(geom),9) as lon,  round(ST_X(geom),9) as lat,
+  SELECT round(ST_X(geom),9) as lon,  round(ST_Y(geom),9) as lat,
+  -- cuidado! SELECT round(ST_Y(geom),9) as lon,  round(ST_X(geom),9) as lat,
          properties->>'house_number' AS number,
          NULL AS street,
          null as CITY, null as DISTRICT, null as REGION, null AS POSTCODE,
