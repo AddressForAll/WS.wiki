@@ -73,8 +73,7 @@ COPY (
     select * from ingest.out02asis_CO_geoaddress
   ) t
 ) TO '/tmp/CO2021full.openaddress.csv'
-  CSV HEADER WITH DELIMITER E'\t';
-
+  CSV HEADER WITH DELIMITER E'\t'; -- 5383062 lines
 ```
 
 ## Lembretes
