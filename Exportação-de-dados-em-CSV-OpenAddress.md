@@ -74,7 +74,7 @@ COPY (
     UNION 
     select * from ingest.out02asis_CO_geoaddress
   ) t
-) TO '/tmp/CO2021full.openaddress.csv'
+) TO '/tmp/CO2021full.openaddress.tsv'
   CSV HEADER DELIMITER E'\t'; -- 5383062 lines
 ```
 
