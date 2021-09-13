@@ -1,4 +1,4 @@
-Antes de implementar a solução final, ver [essa discussão](https://stackoverflow.com/q/67367645/287948) e principalmente [essa sugestão de Read](https://stackoverflow.com/a/67533757/287948)... Mas pendente o teste de peformance com blob.
+Antes de implementar a solução final, ver [essa discussão](https://stackoverflow.com/q/67367645/287948) e principalmente [essa sugestão de Read](https://stackoverflow.com/a/67533757/287948) (e [versão JSONb](https://stackoverflow.com/a/63327733/287948))... Mas pendente o teste de peformance com blob.
 
 ----
 
