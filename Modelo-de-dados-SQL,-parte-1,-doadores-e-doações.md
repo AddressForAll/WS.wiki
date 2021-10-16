@@ -59,3 +59,32 @@ CREATE TABLE IF NOT EXISTS optim.origin(
    UNIQUE(cityname,fname,fversion) -- ,kx_ingest_date=ingest_instant::date
 );
 ```
+## Diagramas
+Fonte para https://yuml.me/diagram/scruffy/class/draw
+
+```
+// ingest.feature_type
+// -------------------
+
+// Cadastral address:
+  [address|join_id;via_name;house_number;info]
+// Cadastral via (name of via):
+  [cadvia|join_id;via_name;info]
+// Cadastral generic-via (name of generic-via):
+  [cadgenericvia|join_id;via_type;via_name;info]
+
+// Geo-address point:
+  [geoaddress_full|gid;via_name;house_number;geom;info]
+  [geoaddress_ext|gid;join_id;geom;info]
+// Via line:
+  [via_full|gid;name;geom;info]
+  [via_ext|gid;join_id;geom;info]
+// Via line:
+  [genericvia_full|gid;via_type;name;geom;info]
+  [genericvia_ext|gid;join_id;geom;info]
+// Parcel (urban lot) polygon:
+  [parcel_full|gid;via_name;house_number;geom;info]
+  [parcel_ext|gid;join_id;geom;info]
+```
+
+Ver ![](https://yuml.me/cdbb0fb3.png)
