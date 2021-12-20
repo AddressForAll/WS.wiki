@@ -1,4 +1,6 @@
 
+## Users e origem
+elpbatista, Gamamarcello. Origem fork: https://github.com/elpbatista/address-for-all
 
 ## Issue1
 a pasta web é uma simulação de site "com casca AddressForAll". É um site apartado, para ficar em http://local.addressforall.org
@@ -23,7 +25,4 @@ Olhando para o [fonte HTML publicado online](http://local.addressforall.org/) re
 
 As duas estão com CSS errado (absoluto), tornar ele relativo
 
-----
-
-Nota: para ver a fonte, se ^U desabilitado, acrescente `view-source:`  à URL. 
-Ou seja, use `view-source:http://local.addressforall.org/`
+Nota: para ver a fonte, se ^U desabilitado, acrescente `view-source:`  à URL. Ou seja, use `view-source:http://local.addressforall.org/`
