@@ -2,6 +2,10 @@
 ## Users e origem
 elpbatista, Gamamarcello. Origem fork: https://github.com/elpbatista/address-for-all
 
+1. Fork as WS-CO
+2. add README, mv src/assert.sql, src/queries.sql
+2. add lib from Batista's database, src/lib-API.sql
+
 ## Issue1
 a pasta web é uma simulação de site "com casca AddressForAll". É um site apartado, para ficar em http://local.addressforall.org
 
